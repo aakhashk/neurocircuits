@@ -1,0 +1,39 @@
+# Reference requirement card (SPEC 0, 7.1): 2 kHz optical beacon detector.
+title: "2 kHz beacon detector"
+target_f0_hz: 2000
+reject_f_hz: [1500, 2500]
+min_rejection_db: 9         # docs/tuning.md: SPEC says 20 dB; only 3xMFB-Q5 reaches it (NEEDS SIGN-OFF)
+supply_v: 3.3
+opamp: "MCP6004"
+opamp_gbw_hz: 1000000
+input_signal:
+  kind: photodiode_current
+  amp_min_a: 1.0e-6     # 1 uA  (docs/tuning.md: a 3:1 range, the widest the detect / no-clip window allows
+  amp_max_a: 3.0e-6     # 3 uA   on 3.3 V once the detector diode's ~0.3 V drop is paid)
+max_output_v: 3.0           # SPEC value; the op-amp model saturates 30-40 mV from each rail
+detect_threshold_v: 0.05    # above mid-supply; the diode loses ~0.3 V, so this needs ~0.37 V at gain_out
+tolerance_r: 0.05
+tolerance_c: 0.10
+min_yield: 0.90
+available_values:
+  series: E12
+  # E12 resistors from 100 ohm to 1 Mohm, in ohms
+  resistors: [100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820,
+              1000, 1200, 1500, 1800, 2200, 2700, 3300, 3900, 4700, 5600, 6800, 8200,
+              10000, 12000, 15000, 18000, 22000, 27000, 33000, 39000, 47000, 56000, 68000, 82000,
+              100000, 120000, 150000, 180000, 220000, 270000, 330000, 390000, 470000, 560000, 680000, 820000,
+              1000000]
+  # capacitors in farads: 1n, 2.2n, 4.7n, 10n, 22n, 47n, 100n, 1u, 10u. The TIA's pF compensation capacitor
+  # is not a kit part (docs/decisions.md "TIA compensation capacitor"): it is an E12 ceramic sized for stability.
+  capacitors: [1.0e-9, 2.2e-9, 4.7e-9, 1.0e-8, 2.2e-8, 4.7e-8, 1.0e-7, 1.0e-6, 1.0e-5]
+notes: "Single 3.3 V supply, MCP6004 quad op-amp, photodiode into a transimpedance stage."
+hard_constraints:
+  - "At least 9 dB less gain at 1500 Hz and at 2500 Hz than at 2000 Hz."
+  - "No clipping: output stays below 3.0 V with the strongest input (3 uA)."
+  - "Detector output at least 0.05 V above the mid-supply reference at 2000 Hz with the weakest input (1 uA)."
+  - "Every resistor and capacitor must be a value from the kit list (the TIA's small compensation capacitor excepted)."
+soft_preferences:
+  - "At least 90 % of boards built with 5 % resistors and 10 % capacitors should pass."
+  - "Once settled, the strongest input (3 uA) at 1500 Hz or 2500 Hz should keep the detector below 0.05 V."
+  - "Fewer stages and fewer distinct part values are better."
+  - "Keep signals well away from the supply rails."

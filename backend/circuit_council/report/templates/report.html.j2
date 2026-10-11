@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ st.brief.title if st.brief else 'Circuit Council report' }}</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #1a1a1a; margin: 0; background: #fff; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 60px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 36px 0 10px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; } h4 { font-size: 13px; margin: 10px 0 4px; color: #333; }
+  p, li, td, th { font-size: 13.5px; line-height: 1.45; }
+  .muted { color: #666; } .small { font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; } th, td { border: 1px solid #ddd; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; font-weight: 600; }
+  .card { border: 1px solid #d8d8d8; border-radius: 4px; padding: 12px 14px; margin: 10px 0; background: #fff; }
+  .card.chosen { border-color: #2a7a2a; box-shadow: inset 4px 0 0 #2a7a2a; }
+  .card.vetoed { border-color: #b33; box-shadow: inset 4px 0 0 #b33; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 12px; border: 1px solid #ccc; background: #f6f6f6; margin-right: 4px; }
+  .pass { background: #e6f4e6; border-color: #9c9; color: #1f5f1f; } .fail { background: #fbe9e9; border-color: #e9a; color: #7a1f1f; } .na { background: #f1f1f1; }
+  pre { background: #f7f7f7; border: 1px solid #e3e3e3; padding: 8px 10px; font-size: 12px; overflow-x: auto; white-space: pre; }
+  .schematic svg { max-width: 100%; height: auto; } .schematic { margin: 6px 0; }
+  .plot img { max-width: 100%; border: 1px solid #ddd; margin: 4px 0 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .transcript div { padding: 6px 8px; border-bottom: 1px solid #eee; } .transcript .who { font-weight: 600; } .transcript .meta { color: #777; font-size: 11.5px; }
+  .outcome { padding: 10px 14px; border: 1px solid; border-radius: 4px; margin: 14px 0; }
+  .outcome.resolved { border-color: #9c9; background: #f1faf1; } .outcome.unresolved, .outcome.failed { border-color: #e9a; background: #fdf3f3; }
+  .dissent { border-left: 3px solid #d6a400; padding-left: 10px; margin: 6px 0; }
+  @media print { .card { break-inside: avoid; } h2 { break-after: avoid; } }
+</style>
+</head>
+<body>
+<main>
+{% macro check_table(rows) -%}
+<table>
+<tr><th>Check</th><th>Measured</th><th>Target</th><th>Result</th></tr>
+{% for r in rows %}
+<tr><td>{{ r.name }}{% if not r.hard %} <span class="badge">soft</span>{% endif %}<div class="muted small">{{ r.where }}</div></td>
+<td>{{ r.measured_text() }}</td><td>{{ r.target }}</td>
+<td>{% if r.passed %}<span class="badge pass">pass</span>{% elif r.passed is sameas false %}<span class="badge fail">fail</span>{% else %}<span class="badge na">not measured</span> <span class="muted small">{{ r.detail }}</span>{% endif %}</td></tr>
+{% endfor %}
+</table>
+{%- endmacro %}
+{% macro proposal_card(it, result) -%}
+{% set pid = it.proposal.id %}
+<div class="card {% if result and result.chosen_id == pid %}chosen{% elif result and pid in result.vetoed %}vetoed{% endif %}">
+  <h3 style="margin-top:0">{{ it.version.label }} <span class="muted small">by {{ it.agent_name }}{% if result and result.chosen_id == pid %} &middot; chosen{% endif %}</span></h3>
+  <p><strong>Idea.</strong> {{ it.version.approach }}</p>
+  <p><strong>Why the author believes it works.</strong> {{ it.version.rationale }}</p>
+  {% if it.proposal.changes %}<p><strong>Changed since last round.</strong> {{ it.proposal.changes }}</p>{% endif %}
+  {% if it.proposal.responding_to %}<p class="muted small">In response to: {{ it.proposal.responding_to|join(', ') }}</p>{% endif %}
+  <div class="grid">
+    <div>{% if it.schematic %}<div class="schematic">{{ it.schematic|safe }}</div>{% else %}<p class="muted small">no schematic rendered</p>{% endif %}</div>
+    <div><details><summary>Netlist ({{ it.version.parts|length }} elements)</summary><pre>{{ it.version.netlist }}</pre></details></div>
+  </div>
+  {% if it.checks %}<h4>The brief's checks on this design</h4>{{ check_table(it.checks) }}{% endif %}
+  {% if it.evaluations %}
+  <h4>What the council said</h4>
+  <table><tr><th>Agent</th><th>Score</th><th>Argument</th></tr>
+  {% for e in it.evaluations %}
+  <tr><td>{{ e.agent }}</td><td>{{ e.score|score }}{% if e.hard_fail %}<br><span class="badge fail">veto</span>{% endif %}</td>
+  <td>{{ e.argument }}{% if e.hard_fail and e.hard_fail_reason %}<div><strong>Veto:</strong> {{ e.hard_fail_reason }}</div>{% endif %}{% if e.suggestion %}<div class="muted"><em>Suggestion:</em> {{ e.suggestion }}</div>{% endif %}
+  <div class="muted small">evidence: {% for m in e.evidence[:6] %}{{ m.text() }}{% if not loop.last %}; {% endif %}{% endfor %}</div></td></tr>
+  {% endfor %}
+  </table>
+  {% endif %}
+  {% if result and pid in result.vetoed %}<p><strong>Vetoed:</strong> {{ result.vetoed[pid]|join('; ') }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+<p class="muted small">{{ powered }} &middot; run {{ st.run_id }} &middot; {{ st.created_at or '' }}</p>
+<h1>{{ st.brief.title if st.brief else 'Circuit Council report' }}</h1>
+<p><strong>Request.</strong> {{ st.request }}</p>
+<div class="outcome {{ st.status }}"><strong>Outcome: {{ st.status }}.</strong> {{ st.outcome }}</div>
+<p class="muted small">Backend {{ st.backend }}, model {{ st.model }}. Agents: {{ agent_names|join(', ') }}. {{ st.llm.calls }} model calls, {{ st.sims.runs }} simulations ({{ st.sims.cached }} from cache).</p>
+
+<h2>1. The brief</h2>
+{% if st.brief %}
+<p>{{ st.brief.purpose }}</p>
+<div class="grid">
+<div>
+<h4>Ports</h4><table><tr><th>Node</th><th>Role</th><th>Description</th></tr>{% for n in st.brief.nodes %}<tr><td>{{ n.name }}</td><td>{{ n.role }}</td><td>{{ n.description }}</td></tr>{% endfor %}</table>
+<h4>Supply</h4><p>{{ st.brief.supply }}</p>
+{% if st.brief.key_numbers %}<h4>Key numbers</h4><ul>{% for k in st.brief.key_numbers %}<li>{{ k.name }}: {{ k.value|si(k.unit) }}</li>{% endfor %}</ul>{% endif %}
+</div>
+<div>
+<h4>Test conditions</h4><ul>{% for t in st.brief.test_conditions %}<li>{{ t }}</li>{% endfor %}</ul>
+<h4>Analyses</h4><ul>{% for a in st.brief.analyses %}<li><code>{{ a.line() }}</code> {{ a.description }}</li>{% endfor %}</ul>
+{% if st.brief.constraints %}<h4>Constraints</h4><ul>{% for c in st.brief.constraints %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+</div>
+</div>
+<h4>Checks every design is measured against</h4>
+<table><tr><th>#</th><th>Check</th><th>Where</th><th>Target</th><th>Why</th></tr>
+{% for c in st.brief.checks %}<tr><td>{{ c.id }}</td><td>{{ c.name }} {% if not c.hard %}<span class="badge">soft</span>{% endif %}</td><td>{{ c.where_text() }}</td><td>{{ c.target_text() }}</td><td>{{ c.why }}</td></tr>{% endfor %}
+</table>
+{% set qa = statements|selectattr('kind', 'in', ['question', 'answer'])|list %}
+{% if qa %}<h4>Questions and answers</h4><ul>{% for s in qa %}<li><strong>{{ 'Q' if s.kind == 'question' else 'A' }}:</strong> {{ s.text }}</li>{% endfor %}</ul>{% endif %}
+{% if st.brief.assumptions %}<h4>Assumptions</h4><ul>{% for a in st.brief.assumptions %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+{% else %}<p class="muted">No brief was produced.</p>{% endif %}
+
+<h2>2. The council</h2>
+<p>{{ agent_names|length }} independent designer agents ({{ agent_names|join(', ') }}), each weighing margins, simplicity, robustness, buildability and power on its own.</p>
+<p class="muted small">Decision rule each round: proposals with a veto are removed; among the rest, a design that every agent scores at least as high as any other wins outright; otherwise the Nash bargaining product of the agents' gains over the previous round's choice decides, and a near-tie goes to the person. Agents whose preferred design lost by more than 0.10 are recorded as dissenting.</p>
+
+<h2>3. Design negotiation</h2>
+{% for r in rounds if r.result.phase == 'design' %}
+<h3>Round {{ r.result.round }}</h3>
+{% for it in r.cards %}{{ proposal_card(it, r.result) }}{% endfor %}
+<div class="card">
+<h4 style="margin-top:0">Round {{ r.result.round }} outcome</h4>
+{% if r.result.chosen_id %}<p><strong>{{ r.chosen_label }}</strong> leads (rule: {{ r.result.rule }}{% if r.result.note %}, {{ r.result.note }}{% endif %}).</p>{% else %}<p>No design survived: {{ r.result.note }}</p>{% endif %}
+{% if r.result.pareto_ids %}<p class="small muted">Not dominated by any other: {% for pid in r.result.pareto_ids %}{{ r.labels.get(pid, pid) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% if r.result.nash_products %}<p class="small muted">Nash products: {% for pid, v in r.result.nash_products.items() %}{{ r.labels.get(pid, pid) }} {{ '%.3g'|format(v) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% for d in r.result.dissents %}<div class="dissent"><strong>{{ d.agent }} dissents</strong> (preferred {{ r.labels.get(d.preferred_id, d.preferred_id) }} by {{ d.margin|score }}): {{ d.statement }}</div>{% endfor %}
+</div>
+{% endfor %}
+{% if st.decision %}
+<div class="card chosen"><h3 style="margin-top:0">Decision: {{ st.versions[st.decision.version_id].label }}</h3>
+<p>Chosen in round {{ st.decision.round }} by rule <strong>{{ st.decision.rule }}</strong>. {{ st.decision.why }}</p>
+{% for d in st.decision.dissents %}<div class="dissent"><strong>{{ d.agent }}</strong>: {{ d.statement }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<h2>4. Verification on the simulator</h2>
+{% for v in verifications %}
+<div class="card">
+<h3 style="margin-top:0">{{ v.version.label if v.version else v.verification.version_id }} <span class="muted small">({{ v.verification.phase }}{% if v.verification.round %} round {{ v.verification.round }}{% endif %})</span></h3>
+<p><strong>{{ v.verification.summary() }}</strong></p>
+{% if v.verification.sim_errors %}<p class="fail badge">simulation problems</p><ul>{% for e in v.verification.sim_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+{{ check_table(v.verification.results) }}
+{% for pl in v.plots %}<div class="plot"><h4>{{ pl.ref.title }}</h4>{% if pl.data %}<img src="{{ pl.data }}" alt="{{ pl.ref.title }}">{% endif %}</div>{% endfor %}
+{% if v.verification.op_point %}<details><summary>Operating point (dc)</summary><table><tr><th>Node / source</th><th>Value</th></tr>{% for k, val in v.verification.op_point.items() %}<tr><td>{{ k }}</td><td>{{ val|si('A' if k.startswith('i(') else 'V') }}</td></tr>{% endfor %}</table></details>{% endif %}
+</div>
+{% endfor %}
+
+{% set fix_rounds = rounds|selectattr('result.phase', 'equalto', 'fix')|list %}
+{% if fix_rounds %}
+<h2>5. Fix rounds</h2>
+{% for r in fix_rounds %}
+<h3>Fix round {{ r.result.round }}</h3>
+{% for it in r.cards %}{{ proposal_card(it, r.result) }}{% endfor %}
+<div class="card"><h4 style="margin-top:0">Outcome</h4>
+{% if r.result.chosen_id %}<p><strong>{{ r.chosen_label }}</strong> chosen (rule: {{ r.result.rule }}).</p>{% else %}<p>{{ r.result.note }}</p>{% endif %}
+{% for d in r.result.dissents %}<div class="dissent"><strong>{{ d.agent }} dissents</strong>: {{ d.statement }}</div>{% endfor %}
+</div>
+{% endfor %}
+{% endif %}
+
+<h2>{{ '6' if fix_rounds else '5' }}. Final design</h2>
+{% if final %}
+<div class="card chosen">
+<h3 style="margin-top:0">{{ final.label }} <span class="muted small">by {{ final.agent }}{% if final.kind == 'fix' %} (fix){% endif %}</span></h3>
+<p>{{ final.approach }}</p>
+<p><strong>Why it works.</strong> {{ final.rationale }}{% if final_verification %} On the simulator: {{ final_verification.summary() }}.{% endif %}</p>
+<div class="grid">
+<div>{% if final_schematic %}<div class="schematic">{{ final_schematic|safe }}</div>{% endif %}</div>
+<div><table><tr><th>Part</th><th>Nodes</th><th>Value / model</th></tr>{% for part in final.parts %}<tr><td>{{ part.ref }}</td><td>{{ part.nodes|join(', ') }}</td><td>{{ part.model or part.value }}</td></tr>{% endfor %}</table></div>
+</div>
+<pre>{{ final.netlist }}</pre>
+</div>
+<h4>Every version the council produced</h4>
+<table><tr><th>Version</th><th>By</th><th>Kind</th><th>Round</th><th>Verified</th><th>Status</th></tr>
+{% for h in history %}<tr><td>{{ h.version.label }}</td><td>{{ h.version.agent }}</td><td>{{ h.version.kind }}</td><td>{{ h.version.round }}</td><td>{% if h.verified %}{{ h.verified.summary() }}{% else %}checked in its round{% endif %}</td><td>{% if h.final %}<span class="badge pass">final</span>{% elif h.chosen %}<span class="badge">chosen, then replaced</span>{% else %}<span class="badge">not chosen</span>{% endif %}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="muted">No final design.</p>{% endif %}
+
+<h2>{{ '7' if fix_rounds else '6' }}. Full transcript</h2>
+<div class="transcript">
+{% for s in statements %}<div><span class="meta">{{ s.phase }}{% if s.round %} r{{ s.round }}{% endif %} &middot; {{ s.kind }}</span> &nbsp;<span class="who">{{ s.agent }}:</span> {{ s.text }}</div>{% endfor %}
+</div>
+
+<h2>Appendix</h2>
+<p class="small">Model calls: {{ st.llm.calls }} ({{ st.llm.failed }} failed), {{ st.llm.input_tokens }} input / {{ st.llm.output_tokens }} output tokens{% if st.llm.cost_usd is not none %}, estimated cost ${{ '%.3f'|format(st.llm.cost_usd) }}{% else %}, cost not billed per call (subscription){% endif %}. Models: {{ st.llm.models|join(', ') }}. Simulations: {{ st.sims.runs }} ({{ st.sims.cached }} cached, {{ st.sims.failed }} failed).</p>
+{% if fabric %}<p class="small">Message fabric: {% if fabric.is_slim %}AGNTCY SLIM group session <code>{{ fabric.channel }}</code>{% else %}in-process bus (not AGNTCY){% endif %}; {{ fabric.stats.get('messages', 0) }} signed messages ({% for t, n in (fabric.stats.get('by_type') or {}).items() %}{{ t }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}), {{ fabric.stats.get('signatures_verified', 0) }} of {{ fabric.stats.get('expected_deliveries', 0) }} deliveries verified, {{ fabric.stats.get('signature_failures', 0) }} signature failures, {{ fabric.stats.get('missing_or_late', fabric.stats.get('dropped', 0)) }} missing or late{% if fabric.stats.get('p95_publish_ms') is not none %}, p95 publish {{ '%.2f'|format(fabric.stats.get('p95_publish_ms')) }} ms{% endif %}. Identities: Ed25519, {{ fabric.identity_mode }} keys. {% if fabric.directory %}AGNTCY Directory records: {% for d in fabric.directory %}{{ d.agent }} <code>{{ d.cid }}</code> ({{ d.status }}){% if not loop.last %}, {% endif %}{% endfor %}. {% endif %}Tracing: {{ fabric.observability }}. Wire record: <code>fabric.jsonl</code> in the run folder.</p>{% endif %}
+{% if st.errors %}<h4>Problems during the run</h4><ul>{% for e in st.errors %}<li class="small">{{ e }}</li>{% endfor %}</ul>{% endif %}
+<p class="muted small">Every number in this report was measured on ngspice. The agents argued; the deterministic council rules decided.</p>
+</main>
+</body>
+</html>

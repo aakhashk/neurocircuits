@@ -1,0 +1,17 @@
+<section id="tone" data-transition="fade" style="background:#FFFFFF;color:#000000;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-size:60px;font-weight:600;line-height:1.1">Example 1: the lab exercise, a 2 kHz tone detector</h2>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:22px;line-height:1.4">"build a 2khz filter uisng band pass filters and some gains thats gonna output a stable digital output for around that frequency and must reject 1.5khz, 2.5khz etc..."</p>
+<div style="display:flex;gap:28px;align-items:start">
+<img src="/_blob/0c34f4bb0ac1c0b3644f9c25a2d615dd" alt="Schematic of the final tone detector: input coupling into two multiple-feedback band-pass stages on MCP6002 op-amps, a 1N4148 peak detector, and a comparator driving the 10 kΩ load" style="width:960px;height:560px;object-fit:contain;border:1px solid #000000">
+<img src="/_blob/1ae753715539aa947a4bc23a436a59a5" alt="Bias networks: 2.5 V reference divider with 10 µF, 2.73 V threshold divider, and the 5 V supply" style="width:200px;height:560px;object-fit:contain;border:1px solid #000000">
+<div style="flex:1;display:flex;flex-direction:column;gap:12px">
+<p style="font-size:22px;line-height:1.4"><b>3 agents</b>, 2 design rounds and 1 fix round</p>
+<p style="font-size:22px;line-height:1.4"><b>6 designs and 3 fixes</b> tried, <b>268 simulations</b>, 20 model calls</p>
+<p style="font-size:22px;line-height:1.4"><b>8 of 8 checks pass</b>: peak at 2000 Hz, 19.6 dB gain, 1.5 kHz at −9.6 dB, 2.5 kHz at −4.5 dB, output a steady 4.97 V with the tone and 0 V without</p>
+<p style="font-size:22px;line-height:1.4"><b>About 12 minutes of compute</b>. 29 minutes wall clock, 18 of them waiting on a question the tool no longer asks</p>
+<p style="font-size:22px;line-height:1.4"><b>One bug caught in simulation</b>: the filter's ground resistors had been returned to the shared bias node and leaked signal into the reference. One agent traced the cause; two had only patched the symptom. The fix verified and was adopted</p>
+<p style="font-size:22px;line-height:1.4"><b>25 parts</b>: two band-pass stages on one MCP6002, a peak detector, a comparator at 2.73 V</p>
+</div>
+</div>
+<aside>This is the exercise a graduate circuits class spends about a week on. The request was typed casually and never edited. Point at the two feedback tracks over each op-amp and at the bias networks on the right.</aside>
+</section>

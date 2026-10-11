@@ -1,0 +1,23 @@
+# SLIM data-plane node configuration (ghcr.io/agntcy/slim:3.0.1), copied from hackroute's deploy/slim.
+# Source: https://github.com/agntcy/slim/blob/slim-v3.0.1/config/base/server-config.yaml
+# Plaintext gRPC on localhost for development, with no authentication on the node: any local process can connect.
+# CC_SLIM_SHARED_SECRET only signs and verifies identity tokens between Apps that hold it (Apps with different
+# secrets cannot exchange messages); the node itself checks nothing.
+tracing:
+  log_level: info
+  display_thread_names: true
+  display_thread_ids: true
+runtime:
+  n_cores: 0
+  thread_name: "slim-data-plane"
+  drain_timeout: 10s
+services:
+  slim/0:
+    node_id: circuit-council-slim
+    default_gateway: auto
+    dataplane:
+      servers:
+        - endpoint: "0.0.0.0:46357"
+          tls:
+            insecure: true
+      clients: []

@@ -1,0 +1,55 @@
+# Circuit Council AGNTCY stack (optional; the default run uses the offline in-process bus and needs none of this).
+#   slim           AGNTCY SLIM data plane       ghcr.io/agntcy/slim:3.0.1                    -> 127.0.0.1:46357 (gRPC, plaintext)
+#   directory      AGNTCY Directory API server  ghcr.io/agntcy/dir-apiserver:v1.5.0          -> 127.0.0.1:8888  (gRPC)
+#   otel-collector OpenTelemetry collector      otel/opentelemetry-collector-contrib:0.120.0 -> 127.0.0.1:4317 / 4318 (OTLP)
+#
+# The ports match hackroute's stack (../hackroute/docker-compose.yml): if that stack is running it is a drop-in
+# replacement for this one, so never run both at the same time (the ports would clash).
+# All ports bind to localhost only. Start: docker compose up -d ; then: make agntcy-smoke
+services:
+  slim:
+    image: ghcr.io/agntcy/slim:3.0.1
+    container_name: circuit-council-slim
+    entrypoint: ["/slim"]
+    command: ["--config", "/config/server-config.yaml"]
+    ports:
+      - "127.0.0.1:46357:46357"
+    volumes:
+      - ./deploy/slim/server-config.yaml:/config/server-config.yaml:ro
+    restart: unless-stopped
+
+  directory:
+    image: ghcr.io/agntcy/dir-apiserver:v1.5.0
+    container_name: circuit-council-directory
+    ports:
+      - "127.0.0.1:8888:8888"
+    environment:
+      DIRECTORY_SERVER_LISTEN_ADDRESS: "0.0.0.0:8888"
+      # the server validates every pushed OASF record against the public schema service (needs the internet)
+      DIRECTORY_SERVER_OASF_API_VALIDATION_SCHEMA_URL: "https://schema.oasf.outshift.com"
+      DIRECTORY_SERVER_DATABASE_TYPE: "sqlite"
+      DIRECTORY_SERVER_DATABASE_SQLITE_PATH: "/home/nonroot/dir/dir.db"
+      DIRECTORY_SERVER_STORE_OCI_LOCAL_DIR: "/home/nonroot/dir/oci"
+      DIRECTORY_SERVER_ROUTING_DATASTORE_DIR: "/home/nonroot/dir/routing"
+      DIRECTORY_SERVER_ROUTING_BOOTSTRAP_PEERS: ""
+      DIRECTORY_SERVER_PUBLICATION_SCHEDULER_INTERVAL: "5s"
+      DIRECTORY_SERVER_METRICS_ENABLED: "false"
+    volumes:
+      - circuit-council-directory-data:/home/nonroot
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    container_name: circuit-council-otel
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    volumes:
+      - ./deploy/otel/collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+      # bind mount (as hackroute does): the image runs as uid 10001, a fresh named volume would be root-owned;
+      # on Linux create it writable first: mkdir -p data/otel && chmod a+w data/otel
+      - ./data/otel:/data
+    restart: unless-stopped
+
+volumes:
+  circuit-council-directory-data:

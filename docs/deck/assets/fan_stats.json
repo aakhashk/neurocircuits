@@ -1,0 +1,31 @@
+{
+ "run_id": "01M4KHABSF7PP39B3E6EXSMZPB",
+ "request": "A circuit that switches a 12 V fan on when a temperature sensor voltage rises above 2.5 V, with some hysteresis so it does not chatter",
+ "backend": "agent_sdk",
+ "model": "sonnet",
+ "agents": 3,
+ "design_rounds": 1,
+ "fix_rounds": 0,
+ "proposals": 3,
+ "designs": 3,
+ "versions": 3,
+ "sims": 48,
+ "llm_calls": 7,
+ "tokens_in": 298089,
+ "wall_min": 1.4,
+ "human_wait_min": 0.0,
+ "checks": 5,
+ "hard_checks": 4,
+ "checks_passed": 5,
+ "final_label": "Comparator Schmitt + MOSFET low-side",
+ "final_parts": 13,
+ "final_agent": "agent3",
+ "title": "Temperature-triggered 12 V fan switch with hysteresis",
+ "outputs": [
+  "fan"
+ ],
+ "inputs": [
+  "sense"
+ ],
+ "resolved": true
+}

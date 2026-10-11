@@ -1,0 +1,11 @@
+<section id="existing" data-transition="fade" style="background:#FFFFFF;color:#000000;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:44px">
+<h2 style="font-size:64px;font-weight:600;line-height:1.1">What exists today, and why it does not get you to a working circuit</h2>
+<div style="display:flex;gap:28px">
+<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:32px;border:1px solid #000000"><h3 style="font-size:32px;font-weight:600">Simulators</h3><p style="font-size:24px;line-height:1.4">LTspice, ngspice. You must already have a design. They tell you whether a circuit works, never which circuit to build, and nobody checks the values you typed.</p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:32px;border:1px solid #000000"><h3 style="font-size:32px;font-weight:600">Reference designs and calculators</h3><p style="font-size:24px;line-height:1.4">One topology at nominal values. No check against your own spec, no alternatives, and nothing happens when it misses.</p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:32px;border:1px solid #000000"><h3 style="font-size:32px;font-weight:600">A single chat model</h3><p style="font-size:24px;line-height:1.4">Writes a plausible netlist in seconds, with numbers it never simulated. One opinion, no verification, no record of what it rejected.</p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:32px;border:1px solid #000000"><h3 style="font-size:32px;font-weight:600">The lab</h3><p style="font-size:24px;line-height:1.4">One idea at a time, bugs found with a probe, about a week for a filter plus detector. The reasoning rarely makes it into the report.</p></div>
+</div>
+<p style="font-size:30px;line-height:1.4;max-width:1664px"><b>The missing piece is not another tool.</b> It is a loop that proposes several designs, measures all of them the same way, argues with the measurements, and fixes what fails before anyone picks up a part.</p>
+<aside>Keep it short: each existing option is useful, but none of them closes the loop from spec to verified circuit. Simulators need a design, references give one design, a single model gives unverified numbers, and the lab is slow.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="better" data-transition="fade" style="background:#FFFFFF;color:#000000;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-size:64px;font-weight:600;line-height:1.1">Why this beats iterating by hand</h2>
+<table style="width:1664px;font-size:26px;color:#000000;border:1px solid #000000">
+<tr><th style="width:26%;text-align:left">Step</th><th style="width:37%;text-align:left">By hand, or one model and a simulator</th><th style="width:37%;text-align:left">Neuro Circuits</th></tr>
+<tr><td><b>Designs considered</b></td><td>One, maybe two, in sequence</td><td>Every agent's, in parallel. Six for the tone detector, twelve for the regulator</td></tr>
+<tr><td><b>Who checks the numbers</b></td><td>You, with a scope, after building</td><td>ngspice, the same checks on every design, before anything is built</td></tr>
+<tr><td><b>Where bugs show up</b></td><td>On the breadboard</td><td>In the fix round. The tone detector's bias-node leak was found and explained in simulation</td></tr>
+<tr><td><b>Disagreement</b></td><td>Lost, or never happens</td><td>Kept: scores, arguments and dissent go into the report next to the decision</td></tr>
+<tr><td><b>The record</b></td><td>A lab report written afterwards</td><td>A paper-style PDF with every design, plot, score and rejected alternative, generated with the run</td></tr>
+<tr><td><b>Time</b></td><td>About a week for a filter plus detector</td><td>Minutes of compute for small circuits, about ten to fifteen for the tone detector</td></tr>
+</table>
+<p style="font-size:28px;line-height:1.4;max-width:1664px">The difference is not smarter parts. It is that every alternative was simulated and argued over, with the numbers on the table, before the first wire was placed.</p>
+<aside>This is the slide to pause on. The point is the loop, not any single component: parallel designs, uniform measurement, recorded disagreement, and a fix round that runs before the breadboard.</aside>
+</section>

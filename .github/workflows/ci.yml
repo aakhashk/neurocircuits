@@ -1,0 +1,16 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ngspice
+      - run: pip install -e ".[dev]"
+      - run: make lint PY=python
+      - run: make test PY=python
+      - run: make smoke PY=python
+      - name: the app never touches Claude credentials
+        run: "! grep -rniE 'credentials\\.json|oauth' backend/circuit_council --include=*.py"

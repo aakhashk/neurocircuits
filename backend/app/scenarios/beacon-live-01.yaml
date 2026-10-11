@@ -1,0 +1,18 @@
+id: beacon-live-01
+requirement: beacon_2khz.yaml
+mode: live              # the user enters bench measurements and answers escalations in the UI
+phase1:
+  max_rounds: 4
+  events:
+    - after_round: 2
+      kind: monte_carlo
+    - after_round: 3
+      kind: constraint
+      payload: {available_capacitors_f: [1e-8]}
+      text: "Lab kit only has 10 nF capacitors."
+phase2:
+  fault: F14                   # the fault planted on the real demo board (a jumper across BPF2's R1); live
+                               # mode never injects it: the real board is the bench
+  measurement_noise: 0.03
+  max_probes: 8
+  acceptance_as_evidence: false  # as beacon-demo-01: the debug earns its evidence with probes

@@ -1,0 +1,25 @@
+<section id="how" data-transition="fade" style="background:#FFFFFF;color:#000000;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:44px">
+<h2 style="font-size:64px;font-weight:600;line-height:1.1">How it works: one run, start to finish</h2>
+<p style="font-size:30px;line-height:1.4;max-width:1664px">You type what the circuit must do. N identical designer agents each propose a circuit. Every circuit is simulated on ngspice against the same checks, the agents score each other with those numbers, a fixed rule picks one, it is verified, fixed if needed, and written up.</p>
+<div style="display:flex;align-items:center;gap:12px">
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:28px 18px;border:2px solid #000000;align-items:center"><p style="font-size:26px;font-weight:600;text-align:center">1. Request</p><p style="font-size:22px;text-align:center">plain English</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:22px;background:#000000"></x-shape>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:28px 18px;border:2px solid #000000;align-items:center"><p style="font-size:26px;font-weight:600;text-align:center">2. Brief</p><p style="font-size:22px;text-align:center">ports, tests, checks</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:22px;background:#000000"></x-shape>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:28px 18px;border:2px solid #000000;align-items:center"><p style="font-size:26px;font-weight:600;text-align:center">3. Design</p><p style="font-size:22px;text-align:center">N agents, in parallel</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:22px;background:#000000"></x-shape>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:28px 18px;border:2px solid #000000;align-items:center"><p style="font-size:26px;font-weight:600;text-align:center">4. Argue</p><p style="font-size:22px;text-align:center">score, decide</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:22px;background:#000000"></x-shape>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:28px 18px;border:2px solid #000000;align-items:center"><p style="font-size:26px;font-weight:600;text-align:center">5. Verify</p><p style="font-size:22px;text-align:center">every check</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:22px;background:#000000"></x-shape>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:28px 18px;border:2px solid #000000;align-items:center"><p style="font-size:26px;font-weight:600;text-align:center">6. Fix</p><p style="font-size:22px;text-align:center">until it passes</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:22px;background:#000000"></x-shape>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:28px 18px;border:2px solid #000000;align-items:center"><p style="font-size:26px;font-weight:600;text-align:center">7. Report</p><p style="font-size:22px;text-align:center">PDF and LaTeX</p></div>
+</div>
+<div style="display:flex;gap:40px">
+<div style="flex:1;padding:28px;border:1px solid #000000"><h3 style="font-size:28px;font-weight:600">The brief is the contract</h3><p style="font-size:24px;line-height:1.4">Fixed port names, fixed test sources, and a list of hard and soft checks written before any design exists. Every proposal is measured the same way, so "better" and "fixed" have objective meanings.</p></div>
+<div style="flex:1;padding:28px;border:1px solid #000000"><h3 style="font-size:28px;font-weight:600">Every number comes from ngspice</h3><p style="font-size:24px;line-height:1.4">An agent's verdict must cite measurement ids returned by the simulator in that step. A verdict citing anything else is dropped. The only question a run asks you is about the goal, never how to build it.</p></div>
+<div style="flex:1;padding:28px;border:1px solid #000000"><h3 style="font-size:28px;font-weight:600">The decision is a rule, not a vote</h3><p style="font-size:24px;line-height:1.4">Veto, Pareto front, dominance, Nash product against last round's choice, then a tie-break. Dissent is recorded with its argument and printed next to the decision.</p></div>
+</div>
+<aside>Walk the seven boxes, then the three cards. The brief makes every design comparable, the evidence rule keeps the numbers honest, and the decision rule removes the "which do you prefer" step entirely.</aside>
+</section>

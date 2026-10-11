@@ -1,0 +1,18 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-11T08:15:00Z"},
+  "lists": "css",
+  "title": "Neuro Circuits",
+  "cover": "cover",
+  "order": ["cover", "existing", "how", "architecture", "better", "tone", "bench", "wave", "more", "close"],
+  "sections": {
+    "s1": {"description": "What exists today and why it falls short", "start": "cover"},
+    "s2": {"description": "How Neuro Circuits works, where AGNTCY sits, and why it beats iterating by hand", "start": "how"},
+    "s3": {"description": "Examples with numbers: the bench-built tone detector, the square-to-sine generator, three more runs", "start": "tone"}
+  },
+  "faces": {
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

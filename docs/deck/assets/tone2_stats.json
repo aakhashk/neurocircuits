@@ -1,0 +1,32 @@
+{
+ "run_id": "01M4NXX5B28WJ1264WVC57DF59",
+ "request": "2khz filter that will reject other closer frequencies using multiple band pass fileters, gains etc and then uses a comparator and peak detector circuit to provide a stable digital out when 2khz is provided",
+ "backend": "agent_sdk",
+ "model": "opus",
+ "agents": 3,
+ "design_rounds": 2,
+ "fix_rounds": 0,
+ "proposals": 6,
+ "designs": 6,
+ "versions": 6,
+ "sims": 146,
+ "llm_calls": 14,
+ "tokens_in": 1272698,
+ "wall_min": 17.7,
+ "human_wait_min": 2.1,
+ "checks": 8,
+ "hard_checks": 7,
+ "checks_passed": 8,
+ "final_label": "Agent2's 3x MFB (Q\u22486), gain centred, threshold lowered",
+ "final_parts": 30,
+ "final_agent": "agent3",
+ "title": "2 kHz tone detector: cascaded band-pass, peak detector, comparator",
+ "outputs": [
+  "filt",
+  "out"
+ ],
+ "inputs": [
+  "in"
+ ],
+ "resolved": true
+}

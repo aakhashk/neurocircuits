@@ -1,0 +1,19 @@
+<section id="close" data-transition="fade" style="background:#FFFFFF;color:#000000;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:36px">
+<h2 style="font-size:60px;font-weight:600;line-height:1.1">Six runs, every one resolved with all hard checks passing</h2>
+<table style="width:1664px;font-size:24px;color:#000000;border:1px solid #000000">
+<tr><th style="width:34%;text-align:left">Circuit</th><th style="width:11%;text-align:right">Agents</th><th style="width:15%;text-align:right">Designs tried</th><th style="width:15%;text-align:right">Simulations</th><th style="width:12%;text-align:right">Minutes</th><th style="width:13%;text-align:right">Checks</th></tr>
+<tr><td>2 kHz tone detector, built on the bench</td><td style="text-align:right">3</td><td style="text-align:right">9</td><td style="text-align:right">268</td><td style="text-align:right">29 (12 compute)</td><td style="text-align:right">8 of 8</td></tr>
+<tr><td>2 kHz tone detector, second run</td><td style="text-align:right">3</td><td style="text-align:right">6</td><td style="text-align:right">146</td><td style="text-align:right">18</td><td style="text-align:right">8 of 8</td></tr>
+<tr><td>Square wave turning into a sine wave</td><td style="text-align:right">3</td><td style="text-align:right">6</td><td style="text-align:right">49</td><td style="text-align:right">9</td><td style="text-align:right">6 of 6</td></tr>
+<tr><td>LED blinker, 2 Hz from 9 V</td><td style="text-align:right">4</td><td style="text-align:right">4</td><td style="text-align:right">76</td><td style="text-align:right">1.4</td><td style="text-align:right">5 of 5</td></tr>
+<tr><td>12 V to 5 V regulator with LED</td><td style="text-align:right">4</td><td style="text-align:right">12</td><td style="text-align:right">141</td><td style="text-align:right">5.8</td><td style="text-align:right">6 of 6</td></tr>
+<tr><td>Temperature-triggered fan switch</td><td style="text-align:right">3</td><td style="text-align:right">3</td><td style="text-align:right">48</td><td style="text-align:right">1.4</td><td style="text-align:right">5 of 5</td></tr>
+<tr><td><b>Total</b></td><td style="text-align:right"></td><td style="text-align:right"><b>40</b></td><td style="text-align:right"><b>728</b></td><td style="text-align:right"></td><td style="text-align:right"><b>all</b></td></tr>
+</table>
+<div style="display:flex;gap:40px">
+<div style="flex:1;padding:28px;border:1px solid #000000"><p style="font-size:22px">One command</p><p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.5">neurocircuits run "what the circuit must do" --agents 3</p></div>
+<div style="flex:1;padding:28px;border:1px solid #000000"><p style="font-size:22px">Next</p><p style="font-size:24px;line-height:1.4">Tolerance sweeps as checks, vendor part models, a bill of materials and PCB export from the same parts table.</p></div>
+</div>
+<p style="font-size:40px;font-weight:600">Describe the circuit. Let the agents argue.</p>
+<aside>Minutes are wall clock; the first tone detector includes 18 minutes waiting on a question that the tool no longer asks. Offer a live run if there is time.</aside>
+</section>

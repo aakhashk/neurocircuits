@@ -1,0 +1,24 @@
+* MFB BPF test with behavioral opamp
+.include opamp_behav.lib
+.option reltol=1e-3 gmin=1e-10 abstol=1e-12 vntol=1e-6
+VCC vcc 0 dc 3.3
+VREF vref 0 dc 1.65
+* TIA: photodiode current into inverting input, Rf=100k, Cf=22p
+Iin 0 pd dc 0 ac 1u sin(0 1u 2000)
+Cpd pd 0 20p
+X_tia vref pd tia_out vcc 0 OPAMP_BEHAV GBW=1e6
+R_tia_Rf pd tia_out 100k
+C_tia_Cf pd tia_out 22p
+* MFB stage 1
+R_bpf1_R1 tia_out n1 19.9k
+R_bpf1_R2 n1 vref 829
+C_bpf1_C1 n1 bpf1_out 10n
+C_bpf1_C2 n1 n2 10n
+R_bpf1_R3 n2 bpf1_out 79.6k
+X_bpf1 vref n2 bpf1_out vcc 0 OPAMP_BEHAV GBW=1e6
+* peak detector
+D_det_D1 bpf1_out det_out D1N4148
+R_det_R1 det_out vref 100k
+C_det_C1 det_out vref 100n
+.tran 2.5u 10m
+.end

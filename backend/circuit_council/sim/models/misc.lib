@@ -1,0 +1,55 @@
+* Behavioural ICs: comparator, 555 timer, fixed regulators. All pins are listed in the catalogue.
+* Output stages draw their current from the supply pins (not from ground), so supply current is meaningful.
+
+* COMPARATOR: push-pull output switching between vee and vcc. Pins: inp inn out vcc vee
+.subckt COMPARATOR inp inn out vcc vee PARAMS: GAIN=2000
+Rin inp inn 1e9
+Bd dn 0 V = 0.5 + 0.5*tanh({GAIN}*(V(inp)-V(inn))/(V(vcc)-V(vee)+1e-9))
+Shi vcc oi dn 0 SWCMP
+Slo oi vee 0 dn SWCMPN
+Rout oi out 50
+Iq vcc vee DC 1m
+.model SWCMP SW(vt=0.5 vh=0.05 ron=20 roff=1e8)
+.model SWCMPN SW(vt=-0.5 vh=0.05 ron=20 roff=1e8)
+.ends COMPARATOR
+
+* NE555 timer, behavioural: internal divider, set/reset latch (100 ns delay), output 1.2 V below vcc when high
+* (sourced from vcc) and 0.1 V when low (sunk to gnd), discharge switch, 3 mA quiescent.
+* Pins (datasheet order): gnd trig out reset ctrl thres disch vcc
+.subckt NE555 gnd trig out reset ctrl thres disch vcc
+R1 vcc ctrl 5k
+R2 ctrl mid 5k
+R3 mid gnd 5k
+Bq qi gnd V = ((V(reset)-V(gnd)) < 0.7) ? 0 : ( ((V(trig)-V(gnd)) < (V(mid)-V(gnd))) ? 1 : ( ((V(thres)-V(gnd)) > (V(ctrl)-V(gnd))) ? 0 : (((V(q)-V(gnd)) > 0.5) ? 1 : 0) ) )
+Rq qi q 1k
+Cq q gnd 100p
+Bhi vcc hi V = 1.2
+Shi hi out q gnd SW555ON
+Blo lo gnd V = 0.1
+Slo out lo gnd q SW555
+Iq vcc gnd DC 3m
+.model SW555ON SW(vt=0.5 vh=0.1 ron=10 roff=1e8)
+.model SW555 SW(vt=-0.5 vh=0.1 ron=10 roff=1e8)
+Sdis disch gnd gnd q SW555
+.ends NE555
+
+* Fixed linear regulators, behavioural: out = min(in - dropout, Vout), the load current drawn from in,
+* 5 mA quiescent. Pins: in out gnd
+.subckt LM7805 in out gnd
+Bv in oi V = (V(in)-V(gnd)) - max(min(V(in)-V(gnd)-2.0, 5.0), 0)
+Rout oi out 0.05
+Cout out gnd 1n
+Iq in gnd DC 5m
+.ends LM7805
+.subckt LM7812 in out gnd
+Bv in oi V = (V(in)-V(gnd)) - max(min(V(in)-V(gnd)-2.0, 12.0), 0)
+Rout oi out 0.05
+Cout out gnd 1n
+Iq in gnd DC 5m
+.ends LM7812
+.subckt LD1117V33 in out gnd
+Bv in oi V = (V(in)-V(gnd)) - max(min(V(in)-V(gnd)-1.1, 3.3), 0)
+Rout oi out 0.05
+Cout out gnd 1n
+Iq in gnd DC 5m
+.ends LD1117V33

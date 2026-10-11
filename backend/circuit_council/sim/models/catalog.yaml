@@ -1,0 +1,56 @@
+# Parts the simulator knows. Agents may only use these models (plus R, C, L, sources and behavioural B/E/G sources).
+# "line" shows how to instantiate each one in a netlist.
+passives:
+  - "R<name> n1 n2 <value>         resistor, e.g. R1 in out 10k"
+  - "C<name> n1 n2 <value>         capacitor, e.g. C1 out 0 100n"
+  - "L<name> n1 n2 <value>         inductor, e.g. L1 a b 10m"
+sources:
+  - "V<name> n+ n- DC <v>                       e.g. VCC vcc 0 DC 5"
+  - "V<name> n+ n- SIN(<offset> <amp> <f>) AC 1   sine for .tran, unit magnitude for .ac"
+  - "V<name> n+ n- PULSE(<v1> <v2> <delay> <rise> <fall> <width> <period>)"
+  - "I<name> n+ n- DC <a>                       current source"
+  - "B<name> n+ n- V = <expression>             behavioural source, e.g. V = 2*V(in)"
+parts:
+  - name: OPAMP
+    kind: subckt
+    letter: X
+    pins: [inp, inn, out, vcc, vee]
+    params: "GBW=1e6 AOL=1e5 SR=10e6"
+    description: "idealised generic op-amp: single pole, slew rate SR (10 V/us), output to 30 mV from each rail on any supply, 25 mA limit"
+    line: "X1 inp inn out vcc vee OPAMP"
+  - {name: TL072, kind: subckt, letter: X, pins: [inp, inn, out, vcc, vee], description: "JFET-input op-amp, 3 MHz GBW, 13 V/us, output 1.5 V from each rail, needs 7 V (+-3.5 V) or more", line: "X1 inp inn out vcc vee TL072"}
+  - {name: LM358, kind: subckt, letter: X, pins: [inp, inn, out, vcc, vee], description: "low-power op-amp, 1 MHz GBW, 0.3 V/us, output to 1.5 V below VCC and 20 mV above VEE, needs 3 V or more (single-supply friendly)", line: "X1 inp inn out vcc 0 LM358"}
+  - {name: LM741, kind: subckt, letter: X, pins: [inp, inn, out, vcc, vee], description: "classic op-amp, 1 MHz GBW, 0.5 V/us, output 1.5 V from each rail, needs 10 V (+-5 V) or more", line: "X1 inp inn out vcc vee LM741"}
+  - {name: MCP6002, kind: subckt, letter: X, pins: [inp, inn, out, vcc, vee], description: "rail-to-rail CMOS op-amp, 1 MHz GBW, 0.6 V/us, output 25 mV from each rail, 1.8 V to 6 V supply", line: "X1 inp inn out vcc 0 MCP6002"}
+  - {name: OPA2134, kind: subckt, letter: X, pins: [inp, inn, out, vcc, vee], description: "audio FET-input op-amp, 8 MHz GBW, 20 V/us, output 1 V from each rail, needs 5 V (+-2.5 V) or more", line: "X1 inp inn out vcc vee OPA2134"}
+  - {name: COMPARATOR, kind: subckt, letter: X, pins: [inp, inn, out, vcc, vee], description: "comparator with push-pull output between vee and vcc", line: "X1 inp inn out vcc 0 COMPARATOR"}
+  - {name: NE555, kind: subckt, letter: X, pins: [gnd, trig, out, reset, ctrl, thres, disch, vcc], description: "555 timer (behavioural): astable/monostable; tie reset to vcc, ctrl to 10n to ground", line: "X1 0 trig out vcc ctrl trig disch vcc NE555"}
+  - {name: LM7805, kind: subckt, letter: X, pins: [in, out, gnd], description: "5 V linear regulator (2 V dropout)", line: "X1 in out 0 LM7805"}
+  - {name: LM7812, kind: subckt, letter: X, pins: [in, out, gnd], description: "12 V linear regulator (2 V dropout)", line: "X1 in out 0 LM7812"}
+  - {name: LD1117V33, kind: subckt, letter: X, pins: [in, out, gnd], description: "3.3 V low-dropout regulator (1.1 V dropout)", line: "X1 in out 0 LD1117V33"}
+  - {name: D1N4148, kind: model, letter: D, pins: [anode, cathode], description: "small-signal silicon diode", line: "D1 a k D1N4148"}
+  - {name: D1N4007, kind: model, letter: D, pins: [anode, cathode], description: "1 A rectifier diode", line: "D1 a k D1N4007"}
+  - {name: D1N5819, kind: model, letter: D, pins: [anode, cathode], description: "1 A Schottky diode (low drop)", line: "D1 a k D1N5819"}
+  - {name: LED_RED, kind: model, letter: D, pins: [anode, cathode], description: "red LED, about 1.8 V at 10 mA", line: "D1 a k LED_RED"}
+  - {name: LED_GREEN, kind: model, letter: D, pins: [anode, cathode], description: "green LED, about 2.2 V at 10 mA", line: "D1 a k LED_GREEN"}
+  - {name: LED_BLUE, kind: model, letter: D, pins: [anode, cathode], description: "blue LED, about 2.9 V at 10 mA", line: "D1 a k LED_BLUE"}
+  - {name: LED_WHITE, kind: model, letter: D, pins: [anode, cathode], description: "white LED, about 2.9 V at 10 mA", line: "D1 a k LED_WHITE"}
+  - {name: ZENER_3V3, kind: model, letter: D, pins: [anode, cathode], description: "3.3 V zener (cathode to the positive side)", line: "D1 0 vz ZENER_3V3"}
+  - {name: ZENER_5V1, kind: model, letter: D, pins: [anode, cathode], description: "5.1 V zener", line: "D1 0 vz ZENER_5V1"}
+  - {name: ZENER_12V, kind: model, letter: D, pins: [anode, cathode], description: "12 V zener", line: "D1 0 vz ZENER_12V"}
+  - {name: Q2N3904, kind: model, letter: Q, pins: [collector, base, emitter], description: "NPN small-signal, 200 mA", line: "Q1 c b e Q2N3904"}
+  - {name: Q2N3906, kind: model, letter: Q, pins: [collector, base, emitter], description: "PNP small-signal, 200 mA", line: "Q1 c b e Q2N3906"}
+  - {name: Q2N2222, kind: model, letter: Q, pins: [collector, base, emitter], description: "NPN general purpose, 800 mA", line: "Q1 c b e Q2N2222"}
+  - {name: QBC547, kind: model, letter: Q, pins: [collector, base, emitter], description: "NPN small-signal, high gain", line: "Q1 c b e QBC547"}
+  - {name: QTIP31, kind: model, letter: Q, pins: [collector, base, emitter], description: "NPN power transistor, 3 A", line: "Q1 c b e QTIP31"}
+  - {name: QTIP32, kind: model, letter: Q, pins: [collector, base, emitter], description: "PNP power transistor, 3 A", line: "Q1 c b e QTIP32"}
+  - {name: M2N7000, kind: model, letter: M, pins: [drain, gate, source, bulk], description: "small N-MOSFET, Vgs(th) 2 V, 200 mA; tie bulk to source", line: "M1 d g s s M2N7000"}
+  - {name: MBS170, kind: model, letter: M, pins: [drain, gate, source, bulk], description: "small N-MOSFET, Vgs(th) 2.1 V, 500 mA", line: "M1 d g s s MBS170"}
+  - {name: MIRF540, kind: model, letter: M, pins: [drain, gate, source, bulk], description: "power N-MOSFET, Vgs(th) 3.5 V, 28 A", line: "M1 d g s s MIRF540"}
+  - {name: MIRF9540, kind: model, letter: M, pins: [drain, gate, source, bulk], description: "power P-MOSFET, Vgs(th) -3.5 V, 19 A", line: "M1 d g s s MIRF9540"}
+  - {name: J2N5457, kind: model, letter: J, pins: [drain, gate, source], description: "N-channel JFET", line: "J1 d g s J2N5457"}
+rules:
+  - "Ground is node 0. Use the brief's node names for its ports exactly."
+  - "Use only the parts above; nothing else is in the library. No .include, .lib or .control lines."
+  - "Op-amps need both supply pins connected (vee to 0 for single supply) and a mid-rail bias for single-supply AC signals."
+  - "Analysis lines (.tran/.ac/.op) are optional: the brief defines the analyses that are run."

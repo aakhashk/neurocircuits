@@ -1,0 +1,29 @@
+{
+ "run_id": "01M4KD1YRG3TJZ9FW91WHCAJKH",
+ "request": "a 12 V to 5 V regulator for 200 mA with an LED power indicator",
+ "backend": "agent_sdk",
+ "model": "sonnet",
+ "agents": 4,
+ "design_rounds": 2,
+ "fix_rounds": 1,
+ "proposals": 12,
+ "designs": 8,
+ "versions": 12,
+ "sims": 141,
+ "llm_calls": 25,
+ "tokens_in": 894725,
+ "wall_min": 5.8,
+ "human_wait_min": 1.5,
+ "checks": 6,
+ "hard_checks": 3,
+ "checks_passed": 6,
+ "final_label": "7805 reference + op-amp/TIP31 pass stage",
+ "final_parts": 8,
+ "final_agent": "robustness",
+ "title": "12 V to 5 V regulator, 200 mA, LED indicator",
+ "outputs": [
+  "out"
+ ],
+ "inputs": [],
+ "resolved": true
+}

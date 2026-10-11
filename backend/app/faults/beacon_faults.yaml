@@ -1,0 +1,238 @@
+# Fault library for the 2 kHz beacon detector (SPEC 14).
+# location: "stage.role" | "stage.vref" | "stage.opamp" | "supply" | "none"
+# mutation.op: scale (factor) | set (value) | swap_with (swap_with) | set_param (param, param_value)
+# prevalence values sum to 1.0. Exactly two no_fault entries; exactly three subtle (+-30 %) entries.
+- id: F01
+  kind: value_wrong
+  location: bpf3.R2
+  mutation: {op: scale, factor: 0.1}
+  prevalence: 0.15
+  description: "Wrong resistor decade in BPF3"
+  symptom_hint: "BPF3 f0 shifts high"
+- id: F02
+  kind: open
+  location: bpf2.R3
+  mutation: {op: set, value: 1.0e+12}
+  prevalence: 0.10
+  description: "BPF2 feedback resistor R3 open (not seated or broken lead)"
+  symptom_hint: "bpf2_out has no 2 kHz signal and sits at a rail or at the mid-supply reference"
+- id: F03
+  kind: value_wrong
+  location: bpf1.R1
+  mutation: {op: scale, factor: 10}
+  prevalence: 0.04
+  description: "BPF1 input resistor R1 one decade too high (colour bands misread)"
+  symptom_hint: "bpf1_out about 20 dB low at every frequency; tia_out normal"
+- id: F04
+  kind: value_wrong
+  location: gain.Rf
+  mutation: {op: scale, factor: 0.1}
+  prevalence: 0.03
+  description: "Gain stage feedback resistor one decade too low"
+  symptom_hint: "gain_out only slightly larger than its input; all filter outputs normal"
+- id: F05
+  kind: value_wrong
+  location: tia.Rf
+  mutation: {op: scale, factor: 0.1}
+  prevalence: 0.03
+  description: "Transimpedance resistor one decade too low"
+  symptom_hint: "Every output about 20 dB low, starting at tia_out"
+- id: F06
+  kind: value_wrong
+  location: bpf2.R2
+  mutation: {op: scale, factor: 1.3}
+  prevalence: 0.03
+  subtle: true
+  description: "BPF2 R2 one E12 step high; looks like tolerance"
+  symptom_hint: "bpf2_out centre frequency a few percent low, slightly more gain at 1500 Hz"
+- id: F07
+  kind: value_wrong
+  location: bpf2.R1
+  mutation: {op: scale, factor: 10}
+  prevalence: 0.04
+  description: "BPF2 input resistor R1 one decade too high"
+  symptom_hint: "bpf2_out about 20 dB low at 2 kHz while bpf1_out is normal"
+- id: F08
+  kind: value_wrong
+  location: det.R1
+  mutation: {op: scale, factor: 1.3}
+  prevalence: 0.02
+  subtle: true
+  description: "Peak detector bleed resistor 30 % high"
+  symptom_hint: "det_out slightly higher and slower to fall; everything else normal"
+- id: F09
+  kind: open
+  location: bpf1.R1
+  mutation: {op: set, value: 1.0e+12}
+  prevalence: 0.04
+  description: "BPF1 input resistor open (bad breadboard contact)"
+  symptom_hint: "bpf1_out flat at the mid-supply reference with no signal; tia_out normal"
+- id: F10
+  kind: open
+  location: gain.Rg
+  mutation: {op: set, value: 1.0e+12}
+  prevalence: 0.02
+  description: "Gain stage ground resistor Rg open"
+  symptom_hint: "gain_out equals its input (gain of 1)"
+- id: F11
+  kind: open
+  location: tia.Rf
+  mutation: {op: set, value: 1.0e+12}
+  prevalence: 0.02
+  description: "Transimpedance feedback resistor open"
+  symptom_hint: "tia_out stuck at a supply rail; nothing downstream"
+- id: F12
+  kind: open
+  location: det.C1
+  mutation: {op: set, value: 1.0e-15}
+  prevalence: 0.02
+  description: "Peak detector hold capacitor missing"
+  symptom_hint: "det_out follows the half-wave signal instead of a steady level; large ripple"
+- id: F13
+  kind: short
+  location: bpf3.C1
+  mutation: {op: set, value: 1.0}
+  prevalence: 0.02
+  description: "Solder bridge across BPF3 C1"
+  symptom_hint: "bpf3_out no longer band-pass; broad response, wrong gain"
+- id: F14
+  kind: short
+  location: bpf2.R1
+  mutation: {op: set, value: 1.0e-3}
+  prevalence: 0.02
+  description: "BPF2 input resistor shorted by a stray wire"
+  symptom_hint: "bpf2_out very large and clipped at both rails"
+- id: F15
+  kind: short
+  location: gain.Rf
+  mutation: {op: set, value: 1.0e-3}
+  prevalence: 0.02
+  description: "Gain stage feedback resistor shorted"
+  symptom_hint: "gain_out equals its input (gain of 1)"
+- id: F16
+  kind: swapped
+  location: bpf1.R1
+  mutation: {op: swap_with, swap_with: bpf1.R2}
+  prevalence: 0.03
+  description: "BPF1 R1 and R2 swapped"
+  symptom_hint: "bpf1_out gain and centre frequency both wrong"
+- id: F17
+  kind: swapped
+  location: bpf2.R1
+  mutation: {op: swap_with, swap_with: bpf2.R3}
+  prevalence: 0.02
+  description: "BPF2 R1 and R3 swapped"
+  symptom_hint: "bpf2_out gain wrong, Q lower than designed"
+- id: F18
+  kind: swapped
+  location: gain.Rf
+  mutation: {op: swap_with, swap_with: gain.Rg}
+  prevalence: 0.02
+  description: "Gain stage Rf and Rg swapped"
+  symptom_hint: "gain_out smaller than expected (the stage gives 1 + Rg/Rf instead of 1 + Rf/Rg); filters are fine"
+- id: F19
+  kind: swapped
+  location: tia.Rf
+  mutation: {op: swap_with, swap_with: bpf1.R3}
+  prevalence: 0.02
+  description: "TIA Rf and BPF1 R3 swapped between stages"
+  symptom_hint: "tia_out and bpf1_out both off; downstream stages scale with them"
+- id: F20
+  kind: missing_vref
+  location: bpf2.vref
+  mutation: {op: set_param, param: vref, param_value: 0.0}
+  prevalence: 0.03
+  description: "BPF2 non-inverting input left at ground instead of mid-supply"
+  symptom_hint: "bpf2_out DC near 0 V and the bottom half of the signal is cut off"
+- id: F21
+  kind: missing_vref
+  location: tia.vref
+  mutation: {op: set_param, param: vref, param_value: 0.0}
+  prevalence: 0.02
+  description: "TIA reference pin left at ground"
+  symptom_hint: "tia_out DC near 0 V; only one half of the signal gets through"
+- id: F22
+  kind: missing_vref
+  location: gain.vref
+  mutation: {op: set_param, param: vref, param_value: 0.0}
+  prevalence: 0.02
+  description: "Gain stage reference left at ground"
+  symptom_hint: "gain_out stuck near the top rail (its DC is the gain times 1.65 V); filters normal"
+- id: F23
+  kind: supply_sag
+  location: supply
+  mutation: {op: set_param, param: vcc, param_value: 2.5}
+  prevalence: 0.03
+  description: "Supply only 2.5 V (weak regulator or long USB cable)"
+  symptom_hint: "All DC levels lower; gain_out clips with the strongest input"
+- id: F24
+  kind: supply_sag
+  location: supply
+  mutation: {op: set_param, param: vcc, param_value: 1.8}
+  prevalence: 0.01
+  description: "Supply badly low at 1.8 V"
+  symptom_hint: "Everything clips early; detector never reaches the threshold"
+- id: F25
+  kind: wrong_cap_decade
+  location: bpf1.C1
+  mutation: {op: scale, factor: 10}
+  prevalence: 0.03
+  description: "100 nF fitted instead of 10 nF in BPF1 C1"
+  symptom_hint: "bpf1_out centre frequency roughly a third of 2 kHz; 2 kHz signal small"
+- id: F26
+  kind: wrong_cap_decade
+  location: bpf3.C2
+  mutation: {op: scale, factor: 0.1}
+  prevalence: 0.02
+  description: "1 nF fitted instead of 10 nF in BPF3 C2"
+  symptom_hint: "bpf3_out centre frequency about three times too high"
+- id: F27
+  kind: wrong_cap_decade
+  location: tia.Cf
+  mutation: {op: scale, factor: 100}
+  prevalence: 0.02
+  description: "TIA compensation capacitor 100 times too large"
+  symptom_hint: "TIA bandwidth drops to 1/(2 pi Rf x 2.2 nF): barely visible with Rf 10 kOhm (-0.3 dB at 2 kHz), about -2.6 dB with 33 kOhm and -5 dB with 56 kOhm, at tia_out and every later stage"
+- id: F28
+  kind: opamp_slow
+  location: bpf1.opamp
+  mutation: {op: set_param, param: gbw, param_value: 1.0e+5}
+  prevalence: 0.02
+  description: "Slow op-amp fitted in BPF1 (wrong part from the drawer)"
+  symptom_hint: "bpf1_out peak shifted low, Q slightly higher, gain at 2 kHz lower"
+- id: F29
+  kind: opamp_slow
+  location: gain.opamp
+  mutation: {op: set_param, param: gbw, param_value: 1.0e+4}
+  prevalence: 0.01
+  description: "Slow micropower op-amp (about 10 kHz bandwidth) fitted in the gain stage"
+  symptom_hint: "gain_out smaller than expected and phase-shifted at 2 kHz"
+- id: F30
+  kind: reversed_diode
+  location: det.D1
+  mutation: {op: set_param, param: polarity, param_value: -1}
+  prevalence: 0.03
+  description: "Peak detector diode fitted backwards"
+  symptom_hint: "det_out below the mid-supply reference and never crosses the threshold"
+- id: F31
+  kind: no_fault
+  location: none
+  mutation: {op: scale, factor: 1.0}
+  prevalence: 0.03
+  description: "Board matches the design; readings differ only by measurement noise"
+  symptom_hint: "Every probe within its band"
+- id: F32
+  kind: no_fault
+  location: none
+  mutation: {op: scale, factor: 1.0}
+  prevalence: 0.02
+  description: "Board matches the design; parts sit near their tolerance limits"
+  symptom_hint: "Readings a little off but inside every band"
+- id: F33
+  kind: value_wrong
+  location: bpf1.R3
+  mutation: {op: scale, factor: 0.7}
+  prevalence: 0.02
+  subtle: true
+  description: "BPF1 R3 one E12 step low; looks like tolerance"
+  symptom_hint: "bpf1_out a little less gain and a little wider; subtle"

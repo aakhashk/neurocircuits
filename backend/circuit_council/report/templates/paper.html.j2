@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ brief.title if brief else 'Circuit Council report' }}</title>
+<style>
+  @page { size: A4; margin: 22mm; }
+  body { font-family: "Latin Modern Roman", "CMU Serif", "Computer Modern", "Times New Roman", Times, serif; color: #111; background: #fff; margin: 0; font-size: 11pt; line-height: 1.4; }
+  main { max-width: 170mm; margin: 0 auto; padding: 18mm 0 30mm; }
+  h1.title { font-size: 20pt; font-weight: normal; text-align: center; margin: 0 0 6pt; }
+  .byline { text-align: center; font-size: 10.5pt; margin: 0 0 18pt; }
+  .abstract { margin: 0 12mm 14pt; font-size: 10.5pt; text-align: justify; }
+  .abstract .lead { font-variant: small-caps; font-weight: bold; }
+  h2 { font-size: 13.5pt; margin: 20pt 0 6pt; font-weight: bold; }
+  h3 { font-size: 11.5pt; margin: 14pt 0 4pt; font-weight: bold; font-style: italic; }
+  p { margin: 0 0 7pt; text-align: justify; }
+  table { border-collapse: collapse; margin: 6pt auto 10pt; font-size: 9.8pt; }
+  th, td { padding: 2.5pt 7pt; text-align: left; vertical-align: top; }
+  thead th { border-top: 1.2pt solid #111; border-bottom: 0.7pt solid #111; }
+  tbody tr:last-child td { border-bottom: 1.2pt solid #111; }
+  .caption { font-size: 9.6pt; text-align: center; margin: 2pt 0 12pt; }
+  .caption b { font-weight: bold; }
+  figure { margin: 10pt 0 6pt; text-align: center; break-inside: avoid; }
+  figure svg, figure img { max-width: 100%; max-height: 95mm; }
+  figure img.schematic { max-height: 215mm; }
+  figure img.plot { max-width: 140mm; }
+  .pass { color: #0a5; } .fail { color: #b00; } .na { color: #777; }
+  pre { font-family: "Latin Modern Mono", "CMU Typewriter Text", Menlo, Consolas, monospace; font-size: 8.6pt; border-left: 1pt solid #999; padding: 4pt 8pt; white-space: pre-wrap; }
+  .small { font-size: 9.5pt; } .center { text-align: center; }
+  ul { margin: 0 0 7pt 1.2em; padding: 0; }
+  .outcome { border: 0.7pt solid #111; padding: 6pt 10pt; margin: 8pt 0 12pt; font-size: 10.5pt; }
+  @media print { h2 { break-after: avoid; } table, figure { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1 class="title">{{ brief.title if brief else 'Circuit Council report' }}</h1>
+<p class="byline">Circuit Council{% if powered %} &middot; powered by Claude{% endif %} &middot; {{ date }}</p>
+
+<div class="abstract"><span class="lead">Summary.</span>
+Request: &ldquo;{{ st.request }}&rdquo;. {{ agent_names|length }} independent designer agents each proposed a circuit, every design was simulated on ngspice against the same {{ brief.checks|length if brief else 0 }} checks, and the council chose {% if final %}<em>{{ final.label }}</em>{% else %}no design{% endif %} by its bargaining rule.
+{% if st.status == 'resolved' %}The final design passes every hard check on the simulator{% if revisions %} after {{ revisions|length }} revision{{ 's' if revisions|length != 1 else '' }}{% endif %}.{% elif st.status == 'unresolved' %}The council did not reach a design that passes every hard check: {{ st.outcome }}{% else %}The run ended with status {{ st.status }}: {{ st.outcome }}{% endif %}
+</div>
+
+{% if brief %}
+<h2>1. Requirements</h2>
+<p>{{ brief.purpose }} Supply: {{ brief.supply }}.</p>
+<table>
+<thead><tr><th>Port</th><th>Role</th><th>Description</th></tr></thead>
+<tbody>{% for n in brief.nodes %}<tr><td>{{ n.name }}</td><td>{{ n.role }}</td><td>{{ n.description }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="caption"><b>Table 1:</b> ports every design must provide.</p>
+{% if brief.test_conditions %}<p>Test conditions: {% for t in brief.test_conditions %}{{ t }}{% if not loop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+<table>
+<thead><tr><th>#</th><th>Check</th><th>Quantity</th><th>Target</th><th>Kind</th></tr></thead>
+<tbody>{% for c in brief.checks %}<tr><td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.where_text() }}</td><td>{{ c.target_text() }}</td><td>{{ 'hard' if c.hard else 'soft' }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="caption"><b>Table 2:</b> the checks. A hard check must pass; a soft check only counts in the scoring.</p>
+{% if brief.assumptions %}<p class="small">Assumptions made on the person's behalf: {% for a in brief.assumptions %}{{ a }}{% if not loop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+{% endif %}
+
+<h2>2. Candidate designs</h2>
+<p>Each agent designed independently, simulated its own circuit and submitted it. The checks of Table 2 were then run on every candidate.</p>
+{% for c in candidates %}
+<h3>2.{{ c.n }} {{ c.version.label }} <span class="small">({{ c.agent }}{% if c.chosen %}, chosen{% endif %})</span></h3>
+<p>{{ c.version.approach }} {{ c.version.rationale }}</p>
+{% if c.figure %}<figure><img class="schematic" src="{{ c.figure.file }}" alt=""></figure>
+<p class="caption"><b>Figure {{ loop.index }}:</b> {{ c.figure.caption }}.</p>{% endif %}
+{% if c.checks %}
+<table>
+<thead><tr><th>Check</th><th>Measured</th><th>Target</th><th>Result</th></tr></thead>
+<tbody>{% for r in c.checks %}<tr><td>{{ r.name }}</td><td>{{ r.measured_text() }}</td><td>{{ r.target }}</td><td class="{{ 'pass' if r.passed else ('fail' if r.passed is sameas false else 'na') }}">{{ 'pass' if r.passed else ('fail' if r.passed is sameas false else 'not measured') }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="caption"><b>Table {{ loop.index + 2 }}:</b> checks on {{ c.version.label }}.</p>
+{% endif %}
+{% endfor %}
+
+<h2>3. The council's decision</h2>
+{% if decision_round and candidates %}
+<table>
+<thead><tr><th>Design</th>{% for a in agent_names %}<th>{{ a }}</th>{% endfor %}<th>Nash product</th></tr></thead>
+<tbody>{% for c in candidates %}<tr><td>{{ c.version.label }}{% if c.chosen %} (chosen){% endif %}</td>{% for a in agent_names %}<td>{% set e = c.scores.get(a) %}{% if e %}{{ e.score|score }}{% if e.hard_fail %} (veto){% endif %}{% else %}&ndash;{% endif %}</td>{% endfor %}<td>{{ '%.3g'|format(decision_round.nash_products.get(c.proposal.id, 0)) if decision_round.nash_products.get(c.proposal.id) is not none else '&ndash;'|safe }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="caption"><b>Table {{ candidates|length + 3 }}:</b> each agent's score (0 to 1) for each design in the deciding round{% if decision_round.nash_products %}, and the Nash product that decided{% endif %}.</p>
+{% endif %}
+{% if decision and final %}
+<p>Vetoed designs are removed; among the rest, a design that every agent rates at least as high as any other wins outright, otherwise the Nash bargaining product of the agents' scores decides. In round {{ decision.round }} this chose <em>{{ label_of(decision.proposal_id) }}</em> ({{ 'by unanimous preference' if decision.rule == 'dominant' else ('by the Nash product' if decision.rule == 'nash' else 'picked by the person') }}).</p>
+{% endif %}
+{% if disagreements %}
+<p>Disagreements recorded:</p>
+<ul>{% for d in disagreements %}<li>{{ d }}</li>{% endfor %}</ul>
+{% else %}<p>No agent vetoed or dissented in the deciding round.</p>{% endif %}
+
+<h2>4. Verification</h2>
+{% for v in verifications %}
+<p><em>{{ v.label }}</em>{% if v.verification.phase == 'fix' %} (revision {{ v.verification.round }}){% endif %}: {{ v.verification.summary() }}.</p>
+{% if v.verification.sim_errors %}<ul>{% for e in v.verification.sim_errors %}<li class="fail">{{ e }}</li>{% endfor %}</ul>{% endif %}
+<table>
+<thead><tr><th>Check</th><th>Measured</th><th>Target</th><th>Result</th></tr></thead>
+<tbody>{% for r in v.results %}<tr><td>{{ r.name }}</td><td>{{ r.measured_text() }}</td><td>{{ r.target }}</td><td class="{{ 'pass' if r.passed else ('fail' if r.passed is sameas false else 'na') }}">{{ 'pass' if r.passed else ('fail' if r.passed is sameas false else 'not measured') }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="caption"><b>Table {{ candidates|length + 3 + loop.index }}:</b> verification of {{ v.label }}.</p>
+{% for f in v.figures %}<figure><img class="plot" src="{{ f.file }}" alt=""></figure><p class="caption"><b>Figure {{ candidates|length + loop.index + (loop.index0 if false else 0) }}:</b> {{ f.caption }}.</p>{% endfor %}
+{% endfor %}
+
+{% if revisions %}
+<h2>5. Revisions</h2>
+{% for r in revisions %}
+<p>Revision {{ loop.index }}: {{ r.parent.label if r.parent else 'the chosen design' }} failed {% if r.before %}{{ r.before.failing|length }} check{{ 's' if r.before.failing|length != 1 else '' }} ({% for x in r.before.failing %}{{ x.name }}{% if not loop.last %}, {% endif %}{% endfor %}){% else %}verification{% endif %}. {{ r.agent }} proposed <em>{{ r.version.label }}</em>: {{ r.version.approach }} {% if r.after %}After the change: {{ r.after.summary() }}.{% endif %}</p>
+{% endfor %}
+{% endif %}
+
+<h2>{{ '6' if revisions else '5' }}. Final design</h2>
+{% if final %}
+<p><em>{{ final.label }}</em>{% if final.kind == 'fix' %} (revised){% endif %}, by {{ final.version_agent if final.version_agent else '' }}{{ final.agent|replace('agent', 'Agent ') }}. {{ final.approach }}</p>
+{% if final_fig %}<figure><img class="schematic" src="{{ final_fig.file }}" alt=""></figure><p class="caption"><b>Figure:</b> {{ final_fig.caption }}.</p>{% endif %}
+<table>
+<thead><tr><th>Part</th><th>Nodes</th><th>Value / model</th></tr></thead>
+<tbody>{% for part in final.parts %}<tr><td>{{ part.ref }}</td><td>{{ part.nodes|join(', ') }}</td><td>{{ part.model or part.value }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="caption"><b>Table:</b> bill of materials of the final design.</p>
+<p><b>Why it works.</b> {{ final.rationale }}{% if final_ver %} On the simulator: {{ final_ver.summary() }}.{% endif %}</p>
+{% else %}<p>No final design.</p>{% endif %}
+
+<h2>Appendix A. Netlist of the final design</h2>
+{% if final %}<pre>{{ final.netlist }}</pre>{% endif %}
+<h2>Appendix B. Run details</h2>
+<p class="small">Backend {{ st.backend }}, model {{ st.model }}; {{ st.llm.calls }} model calls, {{ st.sims.runs }} simulations. Every number in this report was measured on ngspice; the agents proposed, evaluated and fixed, and the deterministic council rules decided. The full debate and transcript are kept with the run (<code>runs/{{ st.run_id }}</code>).</p>
+{% if fabric %}<p class="small">The agents' messages travelled over {{ fabric.transport }}: {{ fabric.messages }} messages, each signed with its sender's Ed25519 key ({{ fabric.identity }} keys); {{ fabric.verified }} of {{ fabric.expected }} deliveries had their signatures verified, {{ fabric.failures }} failed verification and {{ fabric.missing }} were missing or late. {% if fabric.directory %}The agents are published in the AGNTCY Directory as OASF records {% for c in fabric.directory %}<code>{{ c }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. {% else %}The agents were not registered in the AGNTCY Directory. {% endif %}Tracing: {{ fabric.traces }}. The wire record is <code>runs/{{ st.run_id }}/fabric.jsonl</code>.</p>{% endif %}
+</main>
+</body>
+</html>

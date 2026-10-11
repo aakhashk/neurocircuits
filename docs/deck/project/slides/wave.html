@@ -1,0 +1,16 @@
+<section id="wave" data-transition="fade" style="background:#FFFFFF;color:#000000;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-size:60px;font-weight:600;line-height:1.1">Example 2: a square wave that turns into a sine wave</h2>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:22px;line-height:1.4">"create a wave generator that outputs a square wave at 10hz at first and slowly changes to a sine wave after 4 secs"</p>
+<div style="display:flex;gap:32px;align-items:start">
+<img src="/_blob/1892e99c29d20e472c11d9e33979b5bb" alt="Simulated output over six seconds: a 10 Hz square wave at power-up that rounds off gradually and is a sine wave after four seconds" style="width:1060px;height:460px;object-fit:contain;border:1px solid #000000">
+<div style="flex:1;display:flex;flex-direction:column;gap:12px">
+<h3 style="font-size:26px;font-weight:600">What the agents settled on</h3>
+<p style="font-size:22px;line-height:1.4">A 10 Hz sine goes through a soft limiter, tanh(g·sin)/tanh(g). With g large the output is a square wave; as g falls it becomes a sine. g follows an RC timer (820 kΩ, 1 µF) charging from the 12 V rail at power-up, and an op-amp follower drives the 10 kΩ load.</p>
+<p style="font-size:22px;line-height:1.4"><b>3 agents</b>, <b>6 designs</b> over two rounds, <b>49 simulations</b>, 14 model calls, <b>9 minutes</b></p>
+<p style="font-size:22px;line-height:1.4"><b>6 of 6 checks pass</b>: 10 Hz, about 2 V peak to peak, RMS of a sine not a square, slow edges, centred on 0 V, symmetric half-cycles</p>
+<p style="font-size:22px;line-height:1.4">Round two converged: two agents dropped their own designs and backed the first one with the change everyone had asked for, a real output buffer</p>
+</div>
+</div>
+<p style="font-size:22px;line-height:1.4;max-width:1664px">The shaping core is a behavioural block in the simulator; the timer and the output buffer are real parts. The plot is the simulated output of the final design.</p>
+<aside>Your own run from this morning. The interesting part is the convergence: agents 2 and 3 conceded in round two and improved agent 1's design instead of defending their own.</aside>
+</section>

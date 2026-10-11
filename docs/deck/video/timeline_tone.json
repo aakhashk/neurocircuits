@@ -1,0 +1,2903 @@
+{
+ "run_id": "01M4KKBWGDCY4NZ6VWZWXR8PE5",
+ "duration_s": 1738.192,
+ "entries": [
+  {
+   "t": 0.0,
+   "kind": "run",
+   "request": "build a 2khz filter uisng band pass filters and some gains thats gonna output a stable digital output for around that frequency and must reject 1.5khz, 2.5khz etc...",
+   "agents": [
+    "agent1",
+    "agent2",
+    "agent3"
+   ],
+   "model": "opus",
+   "backend": "agent_sdk"
+  },
+  {
+   "t": 0.004,
+   "kind": "phase",
+   "phase": "brief",
+   "round": 0
+  },
+  {
+   "t": 0.004,
+   "kind": "step",
+   "agent": "intake",
+   "step": "intake",
+   "state": "start"
+  },
+  {
+   "t": 47.005,
+   "kind": "step",
+   "agent": "intake",
+   "step": "",
+   "state": "done",
+   "tokens_in": 9722,
+   "tool_calls": 0
+  },
+  {
+   "t": 92.225,
+   "kind": "step",
+   "agent": "intake",
+   "step": "intake",
+   "state": "start"
+  },
+  {
+   "t": 111.069,
+   "kind": "step",
+   "agent": "intake",
+   "step": "",
+   "state": "done",
+   "tokens_in": 14348,
+   "tool_calls": 0
+  },
+  {
+   "t": 111.07,
+   "kind": "phase",
+   "phase": "design",
+   "round": 1
+  },
+  {
+   "t": 111.07,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "propose",
+   "state": "start"
+  },
+  {
+   "t": 111.073,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "propose",
+   "state": "start"
+  },
+  {
+   "t": 111.075,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "propose",
+   "state": "start"
+  },
+  {
+   "t": 147.3,
+   "kind": "sim",
+   "n": 1
+  },
+  {
+   "t": 147.301,
+   "kind": "sim",
+   "n": 2
+  },
+  {
+   "t": 148.074,
+   "kind": "sim",
+   "n": 3
+  },
+  {
+   "t": 153.73,
+   "kind": "sim",
+   "n": 4
+  },
+  {
+   "t": 153.732,
+   "kind": "sim",
+   "n": 5
+  },
+  {
+   "t": 154.511,
+   "kind": "sim",
+   "n": 6
+  },
+  {
+   "t": 159.471,
+   "kind": "sim",
+   "n": 7
+  },
+  {
+   "t": 159.472,
+   "kind": "sim",
+   "n": 8
+  },
+  {
+   "t": 160.236,
+   "kind": "sim",
+   "n": 9
+  },
+  {
+   "t": 162.936,
+   "kind": "sim",
+   "n": 10
+  },
+  {
+   "t": 162.942,
+   "kind": "sim",
+   "n": 11
+  },
+  {
+   "t": 163.701,
+   "kind": "sim",
+   "n": 12
+  },
+  {
+   "t": 165.938,
+   "kind": "sim",
+   "n": 13
+  },
+  {
+   "t": 170.343,
+   "kind": "sim",
+   "n": 14
+  },
+  {
+   "t": 170.346,
+   "kind": "sim",
+   "n": 15
+  },
+  {
+   "t": 171.117,
+   "kind": "sim",
+   "n": 16
+  },
+  {
+   "t": 171.525,
+   "kind": "sim",
+   "n": 17
+  },
+  {
+   "t": 171.527,
+   "kind": "sim",
+   "n": 18
+  },
+  {
+   "t": 172.28,
+   "kind": "sim",
+   "n": 19
+  },
+  {
+   "t": 177.356,
+   "kind": "sim",
+   "n": 20
+  },
+  {
+   "t": 178.67,
+   "kind": "sim",
+   "n": 21
+  },
+  {
+   "t": 180.442,
+   "kind": "sim",
+   "n": 22
+  },
+  {
+   "t": 180.442,
+   "kind": "sim",
+   "n": 23
+  },
+  {
+   "t": 181.21,
+   "kind": "sim",
+   "n": 24
+  },
+  {
+   "t": 187.369,
+   "kind": "sim",
+   "n": 25
+  },
+  {
+   "t": 187.558,
+   "kind": "sim",
+   "n": 26
+  },
+  {
+   "t": 189.866,
+   "kind": "sim",
+   "n": 27
+  },
+  {
+   "t": 190.179,
+   "kind": "sim",
+   "n": 28
+  },
+  {
+   "t": 197.107,
+   "kind": "sim",
+   "n": 29
+  },
+  {
+   "t": 197.948,
+   "kind": "sim",
+   "n": 30
+  },
+  {
+   "t": 198.78,
+   "kind": "sim",
+   "n": 31
+  },
+  {
+   "t": 198.781,
+   "kind": "sim",
+   "n": 32
+  },
+  {
+   "t": 199.544,
+   "kind": "sim",
+   "n": 33
+  },
+  {
+   "t": 204.897,
+   "kind": "sim",
+   "n": 34
+  },
+  {
+   "t": 204.897,
+   "kind": "sim",
+   "n": 35
+  },
+  {
+   "t": 205.649,
+   "kind": "sim",
+   "n": 36
+  },
+  {
+   "t": 208.341,
+   "kind": "sim",
+   "n": 37
+  },
+  {
+   "t": 208.343,
+   "kind": "sim",
+   "n": 38
+  },
+  {
+   "t": 209.109,
+   "kind": "sim",
+   "n": 39
+  },
+  {
+   "t": 210.841,
+   "kind": "sim",
+   "n": 40
+  },
+  {
+   "t": 210.846,
+   "kind": "sim",
+   "n": 41
+  },
+  {
+   "t": 211.571,
+   "kind": "sim",
+   "n": 42
+  },
+  {
+   "t": 219.798,
+   "kind": "sim",
+   "n": 43
+  },
+  {
+   "t": 255.809,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 255.81,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 255.81,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 255.81,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 255.81,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "part_info"
+  },
+  {
+   "t": 255.81,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 255.811,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 255.811,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 255.811,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 255.811,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 255.811,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "",
+   "state": "done",
+   "tokens_in": 248117,
+   "tool_calls": 10
+  },
+  {
+   "t": 262.906,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 262.907,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 262.907,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 262.907,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 262.907,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 262.907,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 262.907,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 262.907,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "",
+   "state": "done",
+   "tokens_in": 167322,
+   "tool_calls": 7
+  },
+  {
+   "t": 298.115,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 298.116,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 298.116,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 298.116,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 298.116,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 298.116,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 298.116,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 298.117,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 298.117,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 298.117,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "",
+   "state": "done",
+   "tokens_in": 227509,
+   "tool_calls": 9
+  },
+  {
+   "t": 298.547,
+   "kind": "proposal",
+   "agent": "agent1",
+   "label": "2x MFB band-pass (Q\u224810) + peak detector + comparator",
+   "proposal_id": "01M4KKN0212SHDAC9Q7AVHDGEJ",
+   "phase": "design",
+   "round": 1
+  },
+  {
+   "t": 298.863,
+   "kind": "proposal",
+   "agent": "agent2",
+   "label": "Two MFB band-pass stages + peak detector + comparator",
+   "proposal_id": "01M4KKN0BX0701RG2MPPNEYEY0",
+   "phase": "design",
+   "round": 1
+  },
+  {
+   "t": 298.866,
+   "kind": "proposal",
+   "agent": "agent3",
+   "label": "Stagger-tuned 2x MFB band-pass + peak detect + comparator",
+   "proposal_id": "01M4KKN0C06JDKKCGTJBAK75J1",
+   "phase": "design",
+   "round": 1
+  },
+  {
+   "t": 298.877,
+   "kind": "sim",
+   "n": 44
+  },
+  {
+   "t": 298.883,
+   "kind": "sim",
+   "n": 45
+  },
+  {
+   "t": 298.885,
+   "kind": "sim",
+   "n": 46
+  },
+  {
+   "t": 298.927,
+   "kind": "sim",
+   "n": 47
+  },
+  {
+   "t": 298.932,
+   "kind": "sim",
+   "n": 48
+  },
+  {
+   "t": 298.933,
+   "kind": "sim",
+   "n": 49
+  },
+  {
+   "t": 298.957,
+   "kind": "sim",
+   "n": 50
+  },
+  {
+   "t": 299.705,
+   "kind": "sim",
+   "n": 51
+  },
+  {
+   "t": 299.747,
+   "kind": "sim",
+   "n": 52
+  },
+  {
+   "t": 299.756,
+   "kind": "checked",
+   "proposal_id": "01M4KKN0212SHDAC9Q7AVHDGEJ",
+   "passed": 8,
+   "total": 8
+  },
+  {
+   "t": 299.756,
+   "kind": "checked",
+   "proposal_id": "01M4KKN0BX0701RG2MPPNEYEY0",
+   "passed": 7,
+   "total": 8
+  },
+  {
+   "t": 299.756,
+   "kind": "checked",
+   "proposal_id": "01M4KKN0C06JDKKCGTJBAK75J1",
+   "passed": 8,
+   "total": 8
+  },
+  {
+   "t": 299.757,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 299.76,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 299.762,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 306.017,
+   "kind": "sim",
+   "n": 53
+  },
+  {
+   "t": 306.017,
+   "kind": "sim",
+   "n": 54
+  },
+  {
+   "t": 306.021,
+   "kind": "sim",
+   "n": 55
+  },
+  {
+   "t": 307.007,
+   "kind": "sim",
+   "n": 56
+  },
+  {
+   "t": 307.009,
+   "kind": "sim",
+   "n": 57
+  },
+  {
+   "t": 307.011,
+   "kind": "sim",
+   "n": 58
+  },
+  {
+   "t": 308.622,
+   "kind": "sim",
+   "n": 59
+  },
+  {
+   "t": 308.623,
+   "kind": "sim",
+   "n": 60
+  },
+  {
+   "t": 308.627,
+   "kind": "sim",
+   "n": 61
+  },
+  {
+   "t": 309.036,
+   "kind": "sim",
+   "n": 62
+  },
+  {
+   "t": 309.037,
+   "kind": "sim",
+   "n": 63
+  },
+  {
+   "t": 309.039,
+   "kind": "sim",
+   "n": 64
+  },
+  {
+   "t": 309.649,
+   "kind": "sim",
+   "n": 65
+  },
+  {
+   "t": 309.649,
+   "kind": "sim",
+   "n": 66
+  },
+  {
+   "t": 309.651,
+   "kind": "sim",
+   "n": 67
+  },
+  {
+   "t": 311.162,
+   "kind": "sim",
+   "n": 68
+  },
+  {
+   "t": 311.165,
+   "kind": "sim",
+   "n": 69
+  },
+  {
+   "t": 311.168,
+   "kind": "sim",
+   "n": 70
+  },
+  {
+   "t": 311.689,
+   "kind": "sim",
+   "n": 71
+  },
+  {
+   "t": 311.69,
+   "kind": "sim",
+   "n": 72
+  },
+  {
+   "t": 311.692,
+   "kind": "sim",
+   "n": 73
+  },
+  {
+   "t": 312.248,
+   "kind": "sim",
+   "n": 74
+  },
+  {
+   "t": 312.25,
+   "kind": "sim",
+   "n": 75
+  },
+  {
+   "t": 312.252,
+   "kind": "sim",
+   "n": 76
+  },
+  {
+   "t": 314.37,
+   "kind": "sim",
+   "n": 77
+  },
+  {
+   "t": 314.37,
+   "kind": "sim",
+   "n": 78
+  },
+  {
+   "t": 314.374,
+   "kind": "sim",
+   "n": 79
+  },
+  {
+   "t": 317.946,
+   "kind": "sim",
+   "n": 80
+  },
+  {
+   "t": 318.933,
+   "kind": "sim",
+   "n": 81
+  },
+  {
+   "t": 320.547,
+   "kind": "sim",
+   "n": 82
+  },
+  {
+   "t": 320.549,
+   "kind": "sim",
+   "n": 83
+  },
+  {
+   "t": 320.617,
+   "kind": "sim",
+   "n": 84
+  },
+  {
+   "t": 321.357,
+   "kind": "sim",
+   "n": 85
+  },
+  {
+   "t": 322.074,
+   "kind": "sim",
+   "n": 86
+  },
+  {
+   "t": 323.063,
+   "kind": "sim",
+   "n": 87
+  },
+  {
+   "t": 323.088,
+   "kind": "sim",
+   "n": 88
+  },
+  {
+   "t": 323.827,
+   "kind": "sim",
+   "n": 89
+  },
+  {
+   "t": 325.157,
+   "kind": "sim",
+   "n": 90
+  },
+  {
+   "t": 325.674,
+   "kind": "sim",
+   "n": 91
+  },
+  {
+   "t": 325.679,
+   "kind": "sim",
+   "n": 92
+  },
+  {
+   "t": 326.391,
+   "kind": "sim",
+   "n": 93
+  },
+  {
+   "t": 327.328,
+   "kind": "sim",
+   "n": 94
+  },
+  {
+   "t": 332.363,
+   "kind": "sim",
+   "n": 95
+  },
+  {
+   "t": 333.229,
+   "kind": "sim",
+   "n": 96
+  },
+  {
+   "t": 333.662,
+   "kind": "sim",
+   "n": 97
+  },
+  {
+   "t": 336.23,
+   "kind": "sim",
+   "n": 98
+  },
+  {
+   "t": 336.231,
+   "kind": "sim",
+   "n": 99
+  },
+  {
+   "t": 336.42,
+   "kind": "sim",
+   "n": 100
+  },
+  {
+   "t": 336.947,
+   "kind": "sim",
+   "n": 101
+  },
+  {
+   "t": 339.405,
+   "kind": "sim",
+   "n": 102
+  },
+  {
+   "t": 348.724,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 348.725,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 348.725,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 348.725,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 348.725,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 348.725,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 348.725,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 348.725,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "",
+   "state": "done",
+   "tokens_in": 96586,
+   "tool_calls": 7
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 352.591,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 352.591,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "",
+   "state": "done",
+   "tokens_in": 101796,
+   "tool_calls": 9
+  },
+  {
+   "t": 356.396,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 356.397,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 356.397,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 356.397,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 356.397,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 356.397,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 356.397,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 356.397,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 356.398,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "",
+   "state": "done",
+   "tokens_in": 120746,
+   "tool_calls": 8
+  },
+  {
+   "t": 356.398,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KKN0212SHDAC9Q7AVHDGEJ",
+   "score": 0.68,
+   "hard_fail": false
+  },
+  {
+   "t": 356.4,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KKN0BX0701RG2MPPNEYEY0",
+   "score": 0.72,
+   "hard_fail": false
+  },
+  {
+   "t": 356.401,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KKN0C06JDKKCGTJBAK75J1",
+   "score": 0.64,
+   "hard_fail": false
+  },
+  {
+   "t": 356.404,
+   "kind": "evaluation",
+   "agent": "agent2",
+   "proposal_id": "01M4KKN0212SHDAC9Q7AVHDGEJ",
+   "score": 0.62,
+   "hard_fail": false
+  },
+  {
+   "t": 356.406,
+   "kind": "evaluation",
+   "agent": "agent2",
+   "proposal_id": "01M4KKN0BX0701RG2MPPNEYEY0",
+   "score": 0.58,
+   "hard_fail": false
+  },
+  {
+   "t": 356.406,
+   "kind": "evaluation",
+   "agent": "agent2",
+   "proposal_id": "01M4KKN0C06JDKKCGTJBAK75J1",
+   "score": 0.72,
+   "hard_fail": false
+  },
+  {
+   "t": 356.406,
+   "kind": "evaluation",
+   "agent": "agent3",
+   "proposal_id": "01M4KKN0212SHDAC9Q7AVHDGEJ",
+   "score": 0.68,
+   "hard_fail": false
+  },
+  {
+   "t": 356.407,
+   "kind": "evaluation",
+   "agent": "agent3",
+   "proposal_id": "01M4KKN0BX0701RG2MPPNEYEY0",
+   "score": 0.64,
+   "hard_fail": false
+  },
+  {
+   "t": 356.407,
+   "kind": "evaluation",
+   "agent": "agent3",
+   "proposal_id": "01M4KKN0C06JDKKCGTJBAK75J1",
+   "score": 0.66,
+   "hard_fail": false
+  },
+  {
+   "t": 356.407,
+   "kind": "round",
+   "phase": "design",
+   "round": 1,
+   "rule": "nash",
+   "chosen_agent": "agent3",
+   "chosen_label": "Stagger-tuned 2x MFB band-pass + peak detect + comparator",
+   "n_candidates": 3
+  },
+  {
+   "t": 356.408,
+   "kind": "phase",
+   "phase": "design",
+   "round": 2
+  },
+  {
+   "t": 356.409,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "propose",
+   "state": "start"
+  },
+  {
+   "t": 356.416,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "propose",
+   "state": "start"
+  },
+  {
+   "t": 356.418,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "propose",
+   "state": "start"
+  },
+  {
+   "t": 364.198,
+   "kind": "sim",
+   "n": 103
+  },
+  {
+   "t": 367.008,
+   "kind": "sim",
+   "n": 104
+  },
+  {
+   "t": 370.502,
+   "kind": "sim",
+   "n": 105
+  },
+  {
+   "t": 371.433,
+   "kind": "sim",
+   "n": 106
+  },
+  {
+   "t": 371.433,
+   "kind": "sim",
+   "n": 107
+  },
+  {
+   "t": 372.135,
+   "kind": "sim",
+   "n": 108
+  },
+  {
+   "t": 373.51,
+   "kind": "sim",
+   "n": 109
+  },
+  {
+   "t": 373.996,
+   "kind": "sim",
+   "n": 110
+  },
+  {
+   "t": 373.998,
+   "kind": "sim",
+   "n": 111
+  },
+  {
+   "t": 374.707,
+   "kind": "sim",
+   "n": 112
+  },
+  {
+   "t": 381.231,
+   "kind": "sim",
+   "n": 113
+  },
+  {
+   "t": 381.259,
+   "kind": "sim",
+   "n": 114
+  },
+  {
+   "t": 381.262,
+   "kind": "sim",
+   "n": 115
+  },
+  {
+   "t": 382.08,
+   "kind": "sim",
+   "n": 116
+  },
+  {
+   "t": 385.397,
+   "kind": "sim",
+   "n": 117
+  },
+  {
+   "t": 388.448,
+   "kind": "sim",
+   "n": 118
+  },
+  {
+   "t": 389.028,
+   "kind": "sim",
+   "n": 119
+  },
+  {
+   "t": 389.029,
+   "kind": "sim",
+   "n": 120
+  },
+  {
+   "t": 389.745,
+   "kind": "sim",
+   "n": 121
+  },
+  {
+   "t": 389.898,
+   "kind": "sim",
+   "n": 122
+  },
+  {
+   "t": 395.181,
+   "kind": "sim",
+   "n": 123
+  },
+  {
+   "t": 398.161,
+   "kind": "sim",
+   "n": 124
+  },
+  {
+   "t": 399.919,
+   "kind": "sim",
+   "n": 125
+  },
+  {
+   "t": 401.616,
+   "kind": "sim",
+   "n": 126
+  },
+  {
+   "t": 406.712,
+   "kind": "sim",
+   "n": 127
+  },
+  {
+   "t": 406.714,
+   "kind": "sim",
+   "n": 128
+  },
+  {
+   "t": 407.414,
+   "kind": "sim",
+   "n": 129
+  },
+  {
+   "t": 408.629,
+   "kind": "sim",
+   "n": 130
+  },
+  {
+   "t": 408.633,
+   "kind": "sim",
+   "n": 131
+  },
+  {
+   "t": 409.633,
+   "kind": "sim",
+   "n": 132
+  },
+  {
+   "t": 409.65,
+   "kind": "sim",
+   "n": 133
+  },
+  {
+   "t": 410.997,
+   "kind": "sim",
+   "n": 134
+  },
+  {
+   "t": 412.226,
+   "kind": "sim",
+   "n": 135
+  },
+  {
+   "t": 413.873,
+   "kind": "sim",
+   "n": 136
+  },
+  {
+   "t": 414.961,
+   "kind": "sim",
+   "n": 137
+  },
+  {
+   "t": 419.46,
+   "kind": "sim",
+   "n": 138
+  },
+  {
+   "t": 420.478,
+   "kind": "sim",
+   "n": 139
+  },
+  {
+   "t": 421.372,
+   "kind": "sim",
+   "n": 140
+  },
+  {
+   "t": 421.373,
+   "kind": "sim",
+   "n": 141
+  },
+  {
+   "t": 422.09,
+   "kind": "sim",
+   "n": 142
+  },
+  {
+   "t": 423.232,
+   "kind": "sim",
+   "n": 143
+  },
+  {
+   "t": 469.927,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 469.927,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 469.928,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 469.928,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 469.928,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 469.928,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 469.928,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 469.928,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 469.928,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 469.928,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 469.928,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "",
+   "state": "done",
+   "tokens_in": 239792,
+   "tool_calls": 10
+  },
+  {
+   "t": 477.442,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 477.443,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 477.443,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 477.443,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 477.443,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 477.443,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 477.444,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 477.444,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 477.444,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 477.444,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 477.444,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "",
+   "state": "done",
+   "tokens_in": 243015,
+   "tool_calls": 10
+  },
+  {
+   "t": 485.013,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 485.014,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 485.015,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 485.015,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "",
+   "state": "done",
+   "tokens_in": 333224,
+   "tool_calls": 11
+  },
+  {
+   "t": 485.439,
+   "kind": "proposal",
+   "agent": "agent1",
+   "label": "Stagger-tuned 2x MFB on MCP6002, centred on 2 kHz",
+   "proposal_id": "01M4KKTPJDZNRA9AZ63418T8DW",
+   "phase": "design",
+   "round": 2
+  },
+  {
+   "t": 485.75,
+   "kind": "proposal",
+   "agent": "agent2",
+   "label": "Centred 2x MFB (MCP6002) + peak detector + 2.73 V comparator",
+   "proposal_id": "01M4KKTPW4YSD9D8JHFGHVQT3Y",
+   "phase": "design",
+   "round": 2
+  },
+  {
+   "t": 486.068,
+   "kind": "proposal",
+   "agent": "agent3",
+   "label": "Stagger-tuned 2x MFB on MCP6002 + peak detect + comparator",
+   "proposal_id": "01M4KKTQ625Z9VWRJBS213HEVW",
+   "phase": "design",
+   "round": 2
+  },
+  {
+   "t": 486.126,
+   "kind": "sim",
+   "n": 144
+  },
+  {
+   "t": 486.127,
+   "kind": "sim",
+   "n": 145
+  },
+  {
+   "t": 486.144,
+   "kind": "sim",
+   "n": 146
+  },
+  {
+   "t": 486.147,
+   "kind": "sim",
+   "n": 147
+  },
+  {
+   "t": 486.153,
+   "kind": "sim",
+   "n": 148
+  },
+  {
+   "t": 486.154,
+   "kind": "sim",
+   "n": 149
+  },
+  {
+   "t": 486.161,
+   "kind": "sim",
+   "n": 150
+  },
+  {
+   "t": 486.84,
+   "kind": "sim",
+   "n": 151
+  },
+  {
+   "t": 486.966,
+   "kind": "sim",
+   "n": 152
+  },
+  {
+   "t": 486.973,
+   "kind": "checked",
+   "proposal_id": "01M4KKTPJDZNRA9AZ63418T8DW",
+   "passed": 8,
+   "total": 8
+  },
+  {
+   "t": 486.973,
+   "kind": "checked",
+   "proposal_id": "01M4KKTPW4YSD9D8JHFGHVQT3Y",
+   "passed": 7,
+   "total": 8
+  },
+  {
+   "t": 486.973,
+   "kind": "checked",
+   "proposal_id": "01M4KKTQ625Z9VWRJBS213HEVW",
+   "passed": 8,
+   "total": 8
+  },
+  {
+   "t": 486.974,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 486.977,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 486.979,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 492.102,
+   "kind": "sim",
+   "n": 153
+  },
+  {
+   "t": 492.109,
+   "kind": "sim",
+   "n": 154
+  },
+  {
+   "t": 492.11,
+   "kind": "sim",
+   "n": 155
+  },
+  {
+   "t": 492.111,
+   "kind": "sim",
+   "n": 156
+  },
+  {
+   "t": 492.508,
+   "kind": "sim",
+   "n": 157
+  },
+  {
+   "t": 492.513,
+   "kind": "sim",
+   "n": 158
+  },
+  {
+   "t": 492.85,
+   "kind": "sim",
+   "n": 159
+  },
+  {
+   "t": 492.891,
+   "kind": "sim",
+   "n": 160
+  },
+  {
+   "t": 493.272,
+   "kind": "sim",
+   "n": 161
+  },
+  {
+   "t": 494.806,
+   "kind": "sim",
+   "n": 162
+  },
+  {
+   "t": 494.808,
+   "kind": "sim",
+   "n": 163
+  },
+  {
+   "t": 494.81,
+   "kind": "sim",
+   "n": 164
+  },
+  {
+   "t": 494.814,
+   "kind": "sim",
+   "n": 165
+  },
+  {
+   "t": 494.82,
+   "kind": "sim",
+   "n": 166
+  },
+  {
+   "t": 494.82,
+   "kind": "sim",
+   "n": 167
+  },
+  {
+   "t": 494.917,
+   "kind": "sim",
+   "n": 168
+  },
+  {
+   "t": 494.919,
+   "kind": "sim",
+   "n": 169
+  },
+  {
+   "t": 494.921,
+   "kind": "sim",
+   "n": 170
+  },
+  {
+   "t": 497.393,
+   "kind": "sim",
+   "n": 171
+  },
+  {
+   "t": 497.397,
+   "kind": "sim",
+   "n": 172
+  },
+  {
+   "t": 497.4,
+   "kind": "sim",
+   "n": 173
+  },
+  {
+   "t": 497.548,
+   "kind": "sim",
+   "n": 174
+  },
+  {
+   "t": 497.549,
+   "kind": "sim",
+   "n": 175
+  },
+  {
+   "t": 497.555,
+   "kind": "sim",
+   "n": 176
+  },
+  {
+   "t": 497.557,
+   "kind": "sim",
+   "n": 177
+  },
+  {
+   "t": 497.561,
+   "kind": "sim",
+   "n": 178
+  },
+  {
+   "t": 497.564,
+   "kind": "sim",
+   "n": 179
+  },
+  {
+   "t": 503.338,
+   "kind": "sim",
+   "n": 180
+  },
+  {
+   "t": 504.25,
+   "kind": "sim",
+   "n": 181
+  },
+  {
+   "t": 504.421,
+   "kind": "sim",
+   "n": 182
+  },
+  {
+   "t": 508.056,
+   "kind": "sim",
+   "n": 183
+  },
+  {
+   "t": 510.824,
+   "kind": "sim",
+   "n": 184
+  },
+  {
+   "t": 514.685,
+   "kind": "sim",
+   "n": 185
+  },
+  {
+   "t": 517.037,
+   "kind": "sim",
+   "n": 186
+  },
+  {
+   "t": 517.859,
+   "kind": "sim",
+   "n": 187
+  },
+  {
+   "t": 517.887,
+   "kind": "sim",
+   "n": 188
+  },
+  {
+   "t": 517.888,
+   "kind": "sim",
+   "n": 189
+  },
+  {
+   "t": 519.811,
+   "kind": "sim",
+   "n": 190
+  },
+  {
+   "t": 520.441,
+   "kind": "sim",
+   "n": 191
+  },
+  {
+   "t": 520.458,
+   "kind": "sim",
+   "n": 192
+  },
+  {
+   "t": 520.465,
+   "kind": "sim",
+   "n": 193
+  },
+  {
+   "t": 520.666,
+   "kind": "sim",
+   "n": 194
+  },
+  {
+   "t": 522.853,
+   "kind": "sim",
+   "n": 195
+  },
+  {
+   "t": 522.876,
+   "kind": "sim",
+   "n": 196
+  },
+  {
+   "t": 522.879,
+   "kind": "sim",
+   "n": 197
+  },
+  {
+   "t": 523.498,
+   "kind": "sim",
+   "n": 198
+  },
+  {
+   "t": 527.497,
+   "kind": "sim",
+   "n": 199
+  },
+  {
+   "t": 530.624,
+   "kind": "sim",
+   "n": 200
+  },
+  {
+   "t": 531.69,
+   "kind": "sim",
+   "n": 201
+  },
+  {
+   "t": 531.695,
+   "kind": "sim",
+   "n": 202
+  },
+  {
+   "t": 532.452,
+   "kind": "sim",
+   "n": 203
+  },
+  {
+   "t": 532.589,
+   "kind": "sim",
+   "n": 204
+  },
+  {
+   "t": 534.318,
+   "kind": "sim",
+   "n": 205
+  },
+  {
+   "t": 534.319,
+   "kind": "sim",
+   "n": 206
+  },
+  {
+   "t": 535.067,
+   "kind": "sim",
+   "n": 207
+  },
+  {
+   "t": 536.747,
+   "kind": "sim",
+   "n": 208
+  },
+  {
+   "t": 536.752,
+   "kind": "sim",
+   "n": 209
+  },
+  {
+   "t": 537.506,
+   "kind": "sim",
+   "n": 210
+  },
+  {
+   "t": 539.653,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 539.654,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 539.654,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 539.654,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 539.654,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 539.655,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 539.655,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 539.655,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 539.655,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "",
+   "state": "done",
+   "tokens_in": 102884,
+   "tool_calls": 8
+  },
+  {
+   "t": 548.765,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 548.765,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 548.766,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 548.766,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 548.766,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 548.766,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 548.766,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 548.766,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 548.767,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 548.767,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 548.767,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "",
+   "state": "done",
+   "tokens_in": 128246,
+   "tool_calls": 10
+  },
+  {
+   "t": 558.0,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.001,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.001,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.001,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 558.001,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.002,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.002,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.002,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.002,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.002,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 558.002,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "",
+   "state": "done",
+   "tokens_in": 131800,
+   "tool_calls": 10
+  },
+  {
+   "t": 558.003,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KKTPJDZNRA9AZ63418T8DW",
+   "score": 0.8,
+   "hard_fail": false
+  },
+  {
+   "t": 558.004,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KKTPW4YSD9D8JHFGHVQT3Y",
+   "score": 0.78,
+   "hard_fail": false
+  },
+  {
+   "t": 558.004,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KKTQ625Z9VWRJBS213HEVW",
+   "score": 0.82,
+   "hard_fail": false
+  },
+  {
+   "t": 558.005,
+   "kind": "evaluation",
+   "agent": "agent2",
+   "proposal_id": "01M4KKTPJDZNRA9AZ63418T8DW",
+   "score": 0.74,
+   "hard_fail": false
+  },
+  {
+   "t": 558.005,
+   "kind": "evaluation",
+   "agent": "agent2",
+   "proposal_id": "01M4KKTPW4YSD9D8JHFGHVQT3Y",
+   "score": 0.76,
+   "hard_fail": false
+  },
+  {
+   "t": 558.005,
+   "kind": "evaluation",
+   "agent": "agent2",
+   "proposal_id": "01M4KKTQ625Z9VWRJBS213HEVW",
+   "score": 0.73,
+   "hard_fail": false
+  },
+  {
+   "t": 558.006,
+   "kind": "evaluation",
+   "agent": "agent3",
+   "proposal_id": "01M4KKTPJDZNRA9AZ63418T8DW",
+   "score": 0.74,
+   "hard_fail": false
+  },
+  {
+   "t": 558.006,
+   "kind": "evaluation",
+   "agent": "agent3",
+   "proposal_id": "01M4KKTPW4YSD9D8JHFGHVQT3Y",
+   "score": 0.8,
+   "hard_fail": false
+  },
+  {
+   "t": 558.006,
+   "kind": "evaluation",
+   "agent": "agent3",
+   "proposal_id": "01M4KKTQ625Z9VWRJBS213HEVW",
+   "score": 0.78,
+   "hard_fail": false
+  },
+  {
+   "t": 1600.201,
+   "kind": "round",
+   "phase": "design",
+   "round": 2,
+   "rule": "human",
+   "chosen_agent": "agent2",
+   "chosen_label": "Centred 2x MFB (MCP6002) + peak detector + 2.73 V comparator",
+   "n_candidates": 3
+  },
+  {
+   "t": 1600.203,
+   "kind": "phase",
+   "phase": "verify",
+   "round": 0
+  },
+  {
+   "t": 1600.212,
+   "kind": "sim",
+   "n": 211
+  },
+  {
+   "t": 1600.214,
+   "kind": "sim",
+   "n": 212
+  },
+  {
+   "t": 1600.216,
+   "kind": "sim",
+   "n": 213
+  },
+  {
+   "t": 1600.585,
+   "kind": "verification",
+   "passed": 7,
+   "total": 8,
+   "hard_failing": 0,
+   "phase": "design",
+   "round": 2
+  },
+  {
+   "t": 1600.585,
+   "kind": "phase",
+   "phase": "fix",
+   "round": 1
+  },
+  {
+   "t": 1600.585,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "fix",
+   "state": "start"
+  },
+  {
+   "t": 1600.587,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "fix",
+   "state": "start"
+  },
+  {
+   "t": 1600.589,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "fix",
+   "state": "start"
+  },
+  {
+   "t": 1608.141,
+   "kind": "sim",
+   "n": 214
+  },
+  {
+   "t": 1609.022,
+   "kind": "sim",
+   "n": 215
+  },
+  {
+   "t": 1609.447,
+   "kind": "sim",
+   "n": 216
+  },
+  {
+   "t": 1625.356,
+   "kind": "sim",
+   "n": 217
+  },
+  {
+   "t": 1625.356,
+   "kind": "sim",
+   "n": 218
+  },
+  {
+   "t": 1625.519,
+   "kind": "sim",
+   "n": 219
+  },
+  {
+   "t": 1626.123,
+   "kind": "sim",
+   "n": 220
+  },
+  {
+   "t": 1633.707,
+   "kind": "sim",
+   "n": 221
+  },
+  {
+   "t": 1633.708,
+   "kind": "sim",
+   "n": 222
+  },
+  {
+   "t": 1634.478,
+   "kind": "sim",
+   "n": 223
+  },
+  {
+   "t": 1635.641,
+   "kind": "sim",
+   "n": 224
+  },
+  {
+   "t": 1635.644,
+   "kind": "sim",
+   "n": 225
+  },
+  {
+   "t": 1636.405,
+   "kind": "sim",
+   "n": 226
+  },
+  {
+   "t": 1640.48,
+   "kind": "sim",
+   "n": 227
+  },
+  {
+   "t": 1640.481,
+   "kind": "sim",
+   "n": 228
+  },
+  {
+   "t": 1641.261,
+   "kind": "sim",
+   "n": 229
+  },
+  {
+   "t": 1643.302,
+   "kind": "sim",
+   "n": 230
+  },
+  {
+   "t": 1643.306,
+   "kind": "sim",
+   "n": 231
+  },
+  {
+   "t": 1644.07,
+   "kind": "sim",
+   "n": 232
+  },
+  {
+   "t": 1647.146,
+   "kind": "sim",
+   "n": 233
+  },
+  {
+   "t": 1650.782,
+   "kind": "sim",
+   "n": 234
+  },
+  {
+   "t": 1652.813,
+   "kind": "sim",
+   "n": 235
+  },
+  {
+   "t": 1655.747,
+   "kind": "sim",
+   "n": 236
+  },
+  {
+   "t": 1661.455,
+   "kind": "sim",
+   "n": 237
+  },
+  {
+   "t": 1671.467,
+   "kind": "sim",
+   "n": 238
+  },
+  {
+   "t": 1671.468,
+   "kind": "sim",
+   "n": 239
+  },
+  {
+   "t": 1672.434,
+   "kind": "sim",
+   "n": 240
+  },
+  {
+   "t": 1687.576,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 1687.577,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1687.577,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1687.577,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "simulate"
+  },
+  {
+   "t": 1687.577,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "",
+   "state": "done",
+   "tokens_in": 104068,
+   "tool_calls": 4
+  },
+  {
+   "t": 1694.266,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 1694.268,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1694.268,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1694.268,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1694.268,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 1694.268,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 1694.268,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 1694.268,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 1694.268,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "",
+   "state": "done",
+   "tokens_in": 157973,
+   "tool_calls": 8
+  },
+  {
+   "t": 1714.343,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 1714.343,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 1714.343,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 1714.344,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "simulate"
+  },
+  {
+   "t": 1714.344,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1714.344,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 1714.344,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "render_schematic"
+  },
+  {
+   "t": 1714.344,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "",
+   "state": "done",
+   "tokens_in": 162850,
+   "tool_calls": 7
+  },
+  {
+   "t": 1714.346,
+   "kind": "proposal",
+   "agent": "agent1",
+   "label": "Lower-Q MFB pair (18k/120k, 560/510 \u03a9) so bw reads",
+   "proposal_id": "01M4KN06NR3YJ01GM81DDVTPVK",
+   "phase": "fix",
+   "round": 1
+  },
+  {
+   "t": 1714.754,
+   "kind": "proposal",
+   "agent": "agent2",
+   "label": "Lower-Q centred 2x MFB (18k/120k, 560/510 \u03a9)",
+   "proposal_id": "01M4KN072GF9WYYPNMK4BA5Z8W",
+   "phase": "fix",
+   "round": 1
+  },
+  {
+   "t": 1715.075,
+   "kind": "proposal",
+   "agent": "agent3",
+   "label": "Return R13/R23 to ground, not to the shared vref",
+   "proposal_id": "01M4KN07CH6BYRNBGX4WQPF072",
+   "phase": "fix",
+   "round": 1
+  },
+  {
+   "t": 1715.082,
+   "kind": "sim",
+   "n": 241
+  },
+  {
+   "t": 1715.084,
+   "kind": "sim",
+   "n": 242
+  },
+  {
+   "t": 1715.084,
+   "kind": "sim",
+   "n": 243
+  },
+  {
+   "t": 1715.088,
+   "kind": "sim",
+   "n": 244
+  },
+  {
+   "t": 1715.092,
+   "kind": "sim",
+   "n": 245
+  },
+  {
+   "t": 1715.093,
+   "kind": "sim",
+   "n": 246
+  },
+  {
+   "t": 1715.098,
+   "kind": "sim",
+   "n": 247
+  },
+  {
+   "t": 1715.099,
+   "kind": "sim",
+   "n": 248
+  },
+  {
+   "t": 1715.101,
+   "kind": "sim",
+   "n": 249
+  },
+  {
+   "t": 1715.103,
+   "kind": "checked",
+   "proposal_id": "01M4KN06NR3YJ01GM81DDVTPVK",
+   "passed": 8,
+   "total": 8
+  },
+  {
+   "t": 1715.103,
+   "kind": "checked",
+   "proposal_id": "01M4KN072GF9WYYPNMK4BA5Z8W",
+   "passed": 8,
+   "total": 8
+  },
+  {
+   "t": 1715.103,
+   "kind": "checked",
+   "proposal_id": "01M4KN07CH6BYRNBGX4WQPF072",
+   "passed": 8,
+   "total": 8
+  },
+  {
+   "t": 1715.104,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 1715.106,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 1715.108,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "evaluate",
+   "state": "start"
+  },
+  {
+   "t": 1720.517,
+   "kind": "sim",
+   "n": 250
+  },
+  {
+   "t": 1720.536,
+   "kind": "sim",
+   "n": 251
+  },
+  {
+   "t": 1720.594,
+   "kind": "sim",
+   "n": 252
+  },
+  {
+   "t": 1720.595,
+   "kind": "sim",
+   "n": 253
+  },
+  {
+   "t": 1721.239,
+   "kind": "sim",
+   "n": 254
+  },
+  {
+   "t": 1721.283,
+   "kind": "sim",
+   "n": 255
+  },
+  {
+   "t": 1721.337,
+   "kind": "sim",
+   "n": 256
+  },
+  {
+   "t": 1721.365,
+   "kind": "sim",
+   "n": 257
+  },
+  {
+   "t": 1722.021,
+   "kind": "sim",
+   "n": 258
+  },
+  {
+   "t": 1723.059,
+   "kind": "sim",
+   "n": 259
+  },
+  {
+   "t": 1723.075,
+   "kind": "sim",
+   "n": 260
+  },
+  {
+   "t": 1723.087,
+   "kind": "sim",
+   "n": 261
+  },
+  {
+   "t": 1723.117,
+   "kind": "sim",
+   "n": 262
+  },
+  {
+   "t": 1723.783,
+   "kind": "sim",
+   "n": 263
+  },
+  {
+   "t": 1723.851,
+   "kind": "sim",
+   "n": 264
+  },
+  {
+   "t": 1724.73,
+   "kind": "sim",
+   "n": 265
+  },
+  {
+   "t": 1732.055,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1732.056,
+   "kind": "tool",
+   "agent": "agent1",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1732.056,
+   "kind": "step",
+   "agent": "agent1",
+   "step": "",
+   "state": "done",
+   "tokens_in": 45880,
+   "tool_calls": 2
+  },
+  {
+   "t": 1732.369,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1732.369,
+   "kind": "tool",
+   "agent": "agent2",
+   "tool": "simulate"
+  },
+  {
+   "t": 1732.369,
+   "kind": "step",
+   "agent": "agent2",
+   "step": "",
+   "state": "done",
+   "tokens_in": 45761,
+   "tool_calls": 2
+  },
+  {
+   "t": 1734.268,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1734.269,
+   "kind": "tool",
+   "agent": "agent3",
+   "tool": "run_checks"
+  },
+  {
+   "t": 1734.269,
+   "kind": "step",
+   "agent": "agent3",
+   "step": "",
+   "state": "done",
+   "tokens_in": 45969,
+   "tool_calls": 2
+  },
+  {
+   "t": 1734.27,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KN07CH6BYRNBGX4WQPF072",
+   "score": 0.9,
+   "hard_fail": false
+  },
+  {
+   "t": 1734.27,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KN06NR3YJ01GM81DDVTPVK",
+   "score": 0.65,
+   "hard_fail": false
+  },
+  {
+   "t": 1734.27,
+   "kind": "evaluation",
+   "agent": "agent1",
+   "proposal_id": "01M4KN072GF9WYYPNMK4BA5Z8W",
+   "score": 0.67,
+   "hard_fail": false
+  },
+  {
+   "t": 1734.271,
+   "kind": "evaluation",
+   "agent": "agent2",
+   "proposal_id": "01M4KN07CH6BYRNBGX4WQPF072",
+   "score": 0.88,
+   "hard_fail": false
+  },
+  {
+   "t": 1734.271,
+   "kind": "round",
+   "phase": "fix",
+   "round": 1,
+   "rule": "dominant",
+   "chosen_agent": "agent3",
+   "chosen_label": "Return R13/R23 to ground, not to the shared vref",
+   "n_candidates": 3
+  },
+  {
+   "t": 1734.272,
+   "kind": "fixdecided",
+   "agent": "agent3",
+   "label": "Return R13/R23 to ground, not to the shared vref",
+   "rule": "dominant"
+  },
+  {
+   "t": 1734.277,
+   "kind": "sim",
+   "n": 266
+  },
+  {
+   "t": 1734.278,
+   "kind": "sim",
+   "n": 267
+  },
+  {
+   "t": 1734.281,
+   "kind": "sim",
+   "n": 268
+  },
+  {
+   "t": 1734.469,
+   "kind": "verification",
+   "passed": 8,
+   "total": 8,
+   "hard_failing": 0,
+   "phase": "fix",
+   "round": 1
+  },
+  {
+   "t": 1734.47,
+   "kind": "resolved",
+   "summary": "Return R13/R23 to ground, not to the shared vref passes every hard check (all 8 checks pass); fixed in 1 round(s)."
+  },
+  {
+   "t": 1734.496,
+   "kind": "phase",
+   "phase": "report",
+   "round": 0
+  },
+  {
+   "t": 1738.192,
+   "kind": "report",
+   "path": null
+  }
+ ]
+}

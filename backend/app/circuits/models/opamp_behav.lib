@@ -1,0 +1,23 @@
+* Behavioral single-pole op-amp with rail clamp and output current limit. Pins: inp inn out vcc vee
+* SPEC 8.3: GBW (default 1e6), AOL (1e5), output clamp to [VEE+0.03, VCC-0.03], ISC current limit.
+* Measured on ngspice 47 / 3.3 V: saturates at 3.268 / 0.032 V into 1 Mohm, 3.260 / 0.040 V into 10 kohm,
+* and sources at most ~22 mA into a short (ISC=0.025 through a tanh limiter).
+.subckt OPAMP_BEHAV inp inn out vcc vee PARAMS: GBW=1e6 AOL=1e5 ROUT=50 ISC=0.025
+Rin inp inn 1e9
+* gm stage into a pole: AOL = gm*Rp ; GBW = gm/(2*pi*Cp)
+G1 0 mid inp inn 1e-3
+Rp mid 0 {AOL/1e-3}
+Cp mid 0 {1e-3/(2*3.141592653589793*GBW)}
+* anti-windup: keep the integrator node within rails +- 4 V, far enough for the tanh below to saturate
+* (tanh(3.8) = 0.999), so the output really reaches VCC-0.03 / VEE+0.03
+Dw1 mid wh dclamp
+Dw2 wl mid dclamp
+Vwh wh vcc 4.0
+Vwl vee wl 4.0
+* soft rail clamp: mid-rail +- (half-swing - 30 mV) * tanh (slope 1 in the linear region, so AOL is unchanged)
+Bout outi 0 V = (V(vcc)+V(vee))/2 + ((V(vcc)-V(vee))/2 - 0.03) * tanh( (V(mid) - (V(vcc)+V(vee))/2) / ((V(vcc)-V(vee))/2 - 0.03) )
+* output resistance ROUT for small currents, current limited to +-ISC (smooth tanh limiter)
+Bisc 0 out I = {ISC} * tanh( (V(outi) - V(out)) / ({ROUT} * {ISC}) )
+.model dclamp D(is=1e-12 n=1)
+.ends OPAMP_BEHAV
+.model D1N4148 D(is=2.52e-9 rs=0.568 n=1.752 cjo=4e-12 m=0.4 tt=20e-9 bv=100 ibv=1e-7)

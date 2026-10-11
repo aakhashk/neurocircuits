@@ -1,0 +1,29 @@
+{
+ "run_id": "01M4KC3VRRBJ351GQ2CF8FBCSP",
+ "request": "A circuit that blinks an LED at about 2 Hz from a 9 V battery",
+ "backend": "agent_sdk",
+ "model": "sonnet",
+ "agents": 4,
+ "design_rounds": 1,
+ "fix_rounds": 0,
+ "proposals": 4,
+ "designs": 4,
+ "versions": 4,
+ "sims": 76,
+ "llm_calls": 9,
+ "tokens_in": 346739,
+ "wall_min": 1.4,
+ "human_wait_min": 0.0,
+ "checks": 5,
+ "hard_checks": 3,
+ "checks_passed": 5,
+ "final_label": "555 single-R astable",
+ "final_parts": 7,
+ "final_agent": "minimalist",
+ "title": "2 Hz LED blinker on 9 V battery",
+ "outputs": [
+  "out"
+ ],
+ "inputs": [],
+ "resolved": true
+}

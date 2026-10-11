@@ -1,0 +1,17 @@
+<section id="more" data-transition="fade" style="background:#FFFFFF;color:#000000;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:60px;font-weight:600;line-height:1.1">Three more requests, same pipeline</h2>
+<div style="display:flex;gap:32px;align-items:start">
+<table style="width:1040px;font-size:22px;color:#000000;border:1px solid #000000">
+<tr><th style="width:30%;text-align:left">Request</th><th style="width:34%;text-align:left">What the agents built</th><th style="width:36%;text-align:left">Run</th></tr>
+<tr><td>Blink an LED at about 2 Hz from a 9 V battery</td><td><b>555 single-resistor astable</b>, 7 parts</td><td>4 agents, 4 designs, 76 simulations, 1.4 min, 5 of 5 checks</td></tr>
+<tr><td>12 V to 5 V regulator for 200 mA with an LED power indicator</td><td><b>7805 as a reference plus an LM358 and TIP31 pass stage</b>, 8 parts</td><td>4 agents, 8 designs and 4 fixes, 141 simulations, 5.8 min, 6 of 6 checks after one fix round</td></tr>
+<tr><td>Switch a 12 V fan on when a sensor voltage rises above 2.5 V, with hysteresis</td><td><b>Comparator with positive feedback driving a MOSFET</b>, 13 parts, on at 2.5 V and off at 2.2 V</td><td>3 agents, 3 designs, 48 simulations, 1.4 min, 5 of 5 checks</td></tr>
+</table>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px">
+<img src="/_blob/c269a9ae985de98e5c5cfec38f6ca8ed" alt="Schematic of the 555 single-resistor astable LED blinker" style="width:560px;height:300px;object-fit:contain;border:1px solid #000000">
+<img src="/_blob/344586b36b5cbd6b2f4a04a0302a7e3b" alt="Schematic of the comparator Schmitt trigger driving a MOSFET fan switch" style="width:560px;height:300px;object-fit:contain;border:1px solid #000000">
+</div>
+</div>
+<p style="font-size:22px;line-height:1.4;max-width:1664px">The regulator run shows the fix loop doing its job: the simulator's 7805 model draws no input current, so an input-current check read zero. The agents noticed, kept the 7805 as a reference only and added a real pass stage, and the check measured something real.</p>
+<aside>Three earlier runs, two on a smaller model. The blinker and the fan switch resolved in under two minutes each; the regulator took one fix round because the agents caught a modelling artefact rather than a design flaw.</aside>
+</section>

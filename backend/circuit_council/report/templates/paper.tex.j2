@@ -1,0 +1,114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\title{<< (brief.title if brief else 'Circuit Council report')|tex >>}
+\author{Circuit Council<% if powered %> (powered by Claude)<% endif %>}
+\date{<< date|tex >>}
+\begin{document}
+\maketitle
+\begin{abstract}
+Request: ``<< st.request|tex >>''. << agent_names|length >> independent designer agents each proposed a circuit; every design was simulated on ngspice against the same << brief.checks|length if brief else 0 >> checks, and the council chose <% if final %>\emph{<< final.label|tex >>}<% else %>no design<% endif %> by its bargaining rule.
+<% if st.status == 'resolved' %>The final design passes every hard check on the simulator<% if revisions %> after << revisions|length >> revision(s)<% endif %>.<% else %>Outcome: << st.outcome|tex >><% endif %>
+\end{abstract}
+
+<% if brief %>
+\section{Requirements}
+<< brief.purpose|tex >> Supply: << brief.supply|tex >>.
+\begin{table}[h]\centering
+\begin{tabular}{lll}\toprule Port & Role & Description \\ \midrule
+<% for n in brief.nodes %><< n.name|tex >> & << n.role|tex >> & << n.description|tex >> \\
+<% endfor %>\bottomrule\end{tabular}
+\caption{Ports every design must provide.}\end{table}
+<% if brief.test_conditions %>Test conditions: <% for t in brief.test_conditions %><< t|tex >><% if not loop.last %>; <% endif %><% endfor %>.<% endif %>
+\begin{table}[h]\centering\small
+\begin{tabular}{llp{5cm}ll}\toprule \# & Check & Quantity & Target & Kind \\ \midrule
+<% for c in brief.checks %><< c.id|tex >> & << c.name|tex >> & << c.where_text()|tex >> & << c.target_text()|tex >> & << 'hard' if c.hard else 'soft' >> \\
+<% endfor %>\bottomrule\end{tabular}
+\caption{The checks. A hard check must pass; a soft check only counts in the scoring.}\end{table}
+<% if brief.assumptions %>{\small Assumptions: <% for a in brief.assumptions %><< a|tex >><% if not loop.last %>; <% endif %><% endfor %>.}<% endif %>
+<% endif %>
+
+\section{Candidate designs}
+Each agent designed independently, simulated its own circuit and submitted it. The checks were then run on every candidate.
+<% for c in candidates %>
+\subsection{<< c.version.label|tex >> (<< c.agent|tex >><% if c.chosen %>, chosen<% endif %>)}
+<< c.version.approach|tex >> << c.version.rationale|tex >>
+<% if c.figure and c.figure.png %>
+\begin{figure}[h]\centering\includegraphics[width=0.75\linewidth]{<< c.figure.png >>}\caption{<< c.figure.caption|tex >>.}\end{figure}
+<% endif %>
+<% if c.checks %>
+\begin{table}[h]\centering\small
+\begin{tabular}{llll}\toprule Check & Measured & Target & Result \\ \midrule
+<% for r in c.checks %><< r.name|tex >> & << r.measured_text()|tex >> & << r.target|tex >> & << 'pass' if r.passed else ('fail' if r.passed is sameas false else 'not measured') >> \\
+<% endfor %>\bottomrule\end{tabular}
+\caption{Checks on << c.version.label|tex >>.}\end{table}
+<% endif %>
+<% endfor %>
+
+\section{The council's decision}
+<% if decision_round and candidates %>
+\begin{table}[h]\centering\small
+\begin{tabular}{l<% for a in agent_names %>c<% endfor %>c}\toprule Design <% for a in agent_names %>& << a|tex >> <% endfor %>& Nash product \\ \midrule
+<% for c in candidates %><< c.version.label|tex >><% if c.chosen %> (chosen)<% endif %> <% for a in agent_names %>& <% set e = c.scores.get(a) %><% if e %><< e.score|score >><% if e.hard_fail %> (veto)<% endif %><% else %>--<% endif %> <% endfor %>& <% if decision_round.nash_products.get(c.proposal.id) is not none %><< '%.3g'|format(decision_round.nash_products.get(c.proposal.id)) >><% else %>--<% endif %> \\
+<% endfor %>\bottomrule\end{tabular}
+\caption{Each agent's score (0 to 1) for each design in the deciding round.}\end{table}
+<% endif %>
+<% if decision and final %>
+Vetoed designs are removed; among the rest, a design that every agent rates at least as high as any other wins outright, otherwise the Nash bargaining product of the agents' scores decides. In round << decision.round >> this chose \emph{<< label_of(decision.proposal_id)|tex >>} (<< 'by unanimous preference' if decision.rule == 'dominant' else ('by the Nash product' if decision.rule == 'nash' else 'picked by the person') >>).
+<% endif %>
+<% if disagreements %>
+Disagreements recorded:
+\begin{itemize}
+<% for d in disagreements %>\item << d|tex >>
+<% endfor %>\end{itemize}
+<% else %>No agent vetoed or dissented in the deciding round.<% endif %>
+
+\section{Verification}
+<% for v in verifications %>
+\emph{<< v.label|tex >>}<% if v.verification.phase == 'fix' %> (revision << v.verification.round >>)<% endif %>: << v.verification.summary()|tex >>.
+\begin{table}[h]\centering\small
+\begin{tabular}{llll}\toprule Check & Measured & Target & Result \\ \midrule
+<% for r in v.results %><< r.name|tex >> & << r.measured_text()|tex >> & << r.target|tex >> & << 'pass' if r.passed else ('fail' if r.passed is sameas false else 'not measured') >> \\
+<% endfor %>\bottomrule\end{tabular}
+\caption{Verification of << v.label|tex >>.}\end{table}
+<% for f in v.figures %>\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth,height=0.75\textheight,keepaspectratio]{<< f.file >>}\caption{<< f.caption|tex >>.}\end{figure}
+<% endfor %>
+<% endfor %>
+
+<% if revisions %>
+\section{Revisions}
+<% for r in revisions %>
+Revision << loop.index >>: << (r.parent.label if r.parent else 'the chosen design')|tex >> failed <% if r.before %><< r.before.failing|length >> check(s) (<% for x in r.before.failing %><< x.name|tex >><% if not loop.last %>, <% endif %><% endfor %>)<% else %>verification<% endif %>. << r.agent|tex >> proposed \emph{<< r.version.label|tex >>}: << r.version.approach|tex >> <% if r.after %>After the change: << r.after.summary()|tex >>.<% endif %>
+
+<% endfor %>
+<% endif %>
+
+\section{Final design}
+<% if final %>
+\emph{<< final.label|tex >>}<% if final.kind == 'fix' %> (revised)<% endif %>. << final.approach|tex >>
+<% if final_fig and final_fig.png %>\begin{figure}[h]\centering\includegraphics[width=0.75\linewidth]{<< final_fig.png >>}\caption{<< final_fig.caption|tex >>.}\end{figure}<% endif %>
+\begin{table}[h]\centering\small
+\begin{tabular}{lll}\toprule Part & Nodes & Value / model \\ \midrule
+<% for part in final.parts %><< part.ref|tex >> & << part.nodes|join(', ')|tex >> & << (part.model or part.value)|tex >> \\
+<% endfor %>\bottomrule\end{tabular}
+\caption{Bill of materials of the final design.}\end{table}
+\textbf{Why it works.} << final.rationale|tex >><% if final_ver %> On the simulator: << final_ver.summary()|tex >>.<% endif %>
+<% else %>No final design.<% endif %>
+
+\appendix
+\section{Netlist of the final design}
+<% if final %>\begin{verbatim}
+<< final.netlist >>
+\end{verbatim}<% endif %>
+\section{Run details}
+{\small Backend << st.backend|tex >>, model << st.model|tex >>; << st.llm.calls >> model calls, << st.sims.runs >> simulations. Every number in this report was measured on ngspice; the agents proposed, evaluated and fixed, and the deterministic council rules decided. The full debate and transcript are kept with the run (\texttt{runs/<< st.run_id|tex >>}).}
+<% if fabric %>
+
+{\small The agents' messages travelled over << fabric.transport|tex >>: << fabric.messages >> messages, each signed with its sender's Ed25519 key (<< fabric.identity|tex >> keys); << fabric.verified >> of << fabric.expected >> deliveries had their signatures verified, << fabric.failures >> failed verification and << fabric.missing >> were missing or late. <% if fabric.directory %>The agents are published in the AGNTCY Directory as OASF records <% for c in fabric.directory %>\texttt{<< c|tex >>}<% if not loop.last %>, <% endif %><% endfor %>. <% else %>The agents were not registered in the AGNTCY Directory. <% endif %>Tracing: << fabric.traces|tex >>. The wire record is \texttt{runs/<< st.run_id|tex >>/fabric.jsonl}.}
+<% endif %>
+\end{document}

@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neuro Circuits Architecture</title>
+<style>
+:root { --ink: #000; --paper: #fff; }
+html, body { margin: 0; padding: 0; background: var(--paper); }
+body { width: 1920px; height: 1080px; overflow: hidden; color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--paper);
+  visibility: hidden; overflow: hidden; }
+.box { position: absolute; box-sizing: border-box; border: 2px solid var(--ink); background: var(--paper);
+  padding: 14px 18px; z-index: 3; }
+.box.active { border-width: 4px; padding: 12px 16px; }
+.title { font-size: 26px; font-weight: 700; line-height: 34px; white-space: nowrap; }
+.sub { font-size: 22px; font-weight: 400; }
+.num { font-variant-numeric: tabular-nums; }
+.line { position: absolute; background: var(--ink); z-index: 0; }
+
+#cap { position: absolute; left: 40px; top: 24px; width: 1560px; height: 56px; font-size: 40px; font-weight: 500;
+  line-height: 56px; white-space: nowrap; overflow: hidden; }
+#brand { position: absolute; right: 40px; top: 34px; font-size: 26px; font-weight: 700; line-height: 36px; }
+#rule { left: 40px; top: 98px; width: 1840px; height: 2px; }
+
+#req { left: 40px; top: 120px; width: 380px; height: 300px; }
+#reqText { font-size: 24px; line-height: 31px; margin-top: 6px; height: 186px; overflow: hidden; word-wrap: break-word; }
+#caret { display: inline-block; width: 2px; height: 26px; background: var(--ink); vertical-align: -4px; margin-left: 2px; }
+#briefLine { font-size: 22px; line-height: 30px; position: absolute; left: 18px; bottom: 12px; font-weight: 700; }
+
+#eng { left: 40px; top: 480px; width: 380px; height: 160px; }
+#engStatus { font-size: 24px; line-height: 31px; margin-top: 6px; height: 62px; overflow: hidden; }
+
+.agent { top: 120px; width: 280px; height: 300px; }
+.agent .state { font-size: 28px; line-height: 36px; margin-top: 4px; }
+.agent .tools { font-size: 24px; line-height: 32px; }
+.agent .lbl { font-size: 22px; line-height: 28px; margin-top: 10px; display: -webkit-box; -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical; overflow: hidden; }
+.agent .tag { position: absolute; right: 14px; top: 14px; border: 2px solid var(--ink); font-size: 22px;
+  line-height: 28px; padding: 0 8px; display: none; }
+.agent.active .tag { right: 12px; top: 12px; }
+
+#spice { left: 1520px; top: 120px; width: 360px; height: 300px; text-align: center; }
+#simN { font-size: 132px; font-weight: 700; line-height: 150px; margin-top: 20px; }
+#simL { font-size: 28px; line-height: 34px; }
+
+#bar { left: 440px; top: 480px; width: 1048px; height: 160px; z-index: 1; }
+#barLabel { position: absolute; left: 20px; bottom: 12px; font-size: 24px; line-height: 30px; font-weight: 700; }
+#dirobs { left: 1520px; top: 480px; width: 360px; height: 160px; }
+#dirobs .row { font-size: 26px; line-height: 40px; }
+#dirobs .row:first-child { margin-top: 18px; }
+
+#dec { left: 40px; top: 680px; width: 1440px; height: 370px; }
+.dline { font-size: 26px; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dline.new { font-weight: 700; }
+
+#stats { left: 1520px; top: 680px; width: 360px; height: 236px; }
+#stats .row { display: flex; justify-content: space-between; font-size: 26px; line-height: 44px; }
+#report { left: 1520px; top: 936px; width: 360px; height: 114px; }
+#reportText { font-size: 24px; line-height: 32px; margin-top: 8px; }
+
+.pill { position: absolute; left: 0; top: 0; width: 128px; height: 40px; margin-left: -64px; margin-top: -20px;
+  box-sizing: border-box; border: 2px solid var(--ink); border-radius: 20px; background: var(--paper);
+  font-size: 22px; line-height: 36px; text-align: center; z-index: 2; white-space: nowrap; display: none;
+  will-change: transform; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cap"></div>
+  <div id="brand">Neuro Circuits</div>
+  <div class="line" id="rule"></div>
+
+  <!-- connectors: 2 px black -->
+  <div class="line" style="left:229px; top:420px; width:2px; height:60px;"></div>
+  <div class="line" style="left:420px; top:539px; width:20px; height:2px;"></div>
+  <div class="line" style="left:1480px; top:269px; width:40px; height:2px;"></div>
+  <div class="line" style="left:420px; top:269px; width:150px; height:2px;"></div>
+  <div style="position:absolute; left:420px; top:232px; width:150px; text-align:center; font-size:22px; line-height:30px;">brief</div>
+  <div class="line" style="left:1488px; top:559px; width:32px; height:2px;"></div>
+
+  <div class="box" id="req"><div class="title">Request</div><div id="reqText"><span id="reqTyped"></span><span id="caret"></span></div><div id="briefLine"></div></div>
+  <div class="box" id="eng"><div class="title">Engine <span class="sub">(moderator)</span></div><div id="engStatus"></div></div>
+
+  <div class="box agent" id="ag0" style="left:570px"><div class="title">Agent 1</div><div class="state">idle</div><div class="tools">tool calls <span class="num">0</span></div><div class="lbl"></div><div class="tag">chosen</div></div>
+  <div class="box agent" id="ag1" style="left:885px"><div class="title">Agent 2</div><div class="state">idle</div><div class="tools">tool calls <span class="num">0</span></div><div class="lbl"></div><div class="tag">chosen</div></div>
+  <div class="box agent" id="ag2" style="left:1200px"><div class="title">Agent 3</div><div class="state">idle</div><div class="tools">tool calls <span class="num">0</span></div><div class="lbl"></div><div class="tag">chosen</div></div>
+
+  <div class="box" id="spice"><div class="title">ngspice</div><div id="simN" class="num">0</div><div id="simL">simulations</div></div>
+
+  <div class="box" id="bar"><div id="barLabel">AGNTCY SLIM group session for this run</div></div>
+  <div class="box" id="dirobs"><div class="row">Directory: <span id="dirN" class="num">3</span> agent records</div><div class="row">Observe: <span id="spanN" class="num">0</span> <span id="spanW">spans</span></div></div>
+
+  <div class="box" id="dec"><div class="title">Decisions</div><div id="decLines"></div></div>
+  <div class="box" id="stats">
+    <div class="title">Run</div>
+    <div class="row"><span>Real run time</span><span id="stTime" class="num">00:00</span></div>
+    <div class="row"><span>Model calls</span><span id="stCalls" class="num">0</span></div>
+    <div class="row"><span>Simulations</span><span id="stSims" class="num">0</span></div>
+    <div class="row"><span>Messages</span><span id="stMsgs" class="num">0</span></div>
+  </div>
+  <div class="box" id="report"><div class="title">Report</div><div id="reportText">not written yet</div></div>
+  <div id="pills"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var END = 30.0, HOLD = 30.5, TYPE_END = 2.5;
+  var ENV_DUR = 1.3, ENV_GAP = 0.32, CAP_MIN = 1.4;
+  var AG_X = [570, 885, 1200], AG_W = 280, TYPE_START = 0.3;
+  // envelope rest positions: G = the gap under the agent boxes (fully above the bar), L1 / L2 = lanes inside the bar
+  var G_Y = 444, L1_Y = 522, L2_Y = 566, MOD_X = 520, SEND_DX = -72, RECV_DX = 72;
+  var LAND = 0.94;       // fraction of ENV_DUR at which the last copy has gone (delivered)
+  var ARRIVE = 0.84;     // fraction of ENV_DUR at which the copies reach the recipients
+  var HIDE_Y = 398;      // a pill centred here is fully covered by the agent box above it
+
+  window.done = false;
+  var M = null;          // model built from the timeline
+  var applied = 0;       // index of the next event to apply
+  var S = null;          // live state
+  var $ = function (id) { return document.getElementById(id); };
+
+  function safe(s) {
+    return String(s == null ? "" : s).replace(/claude|cisco|council/gi, "").replace(/\s{2,}/g, " ").trim();
+  }
+  function trunc(s, n) { s = safe(s); return s.length > n ? s.slice(0, n - 1).replace(/\s+$/, "") + "…" : s; }
+  function agentName(id) {
+    if (!M) return id;
+    var i = M.agents.indexOf(id);
+    return i >= 0 ? "Agent " + (i + 1) : safe(id);
+  }
+  function maxT(arr, d) { var m = d; for (var i = 0; i < arr.length; i++) if (arr[i].t > m) m = arr[i].t; return arr.length ? m : d; }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  var RULES = { nash: "Nash product", dominant: "unique dominant", pareto: "Pareto front", veto: "veto",
+    human: "near-tie", tie: "near-tie", none: "no choice" };
+  var MSG_LABEL = { fix_decision: "decision" };
+
+  // ---------- segments: real time -> video time ----------
+  function build(tl) {
+    var E = tl.entries.map(function (e, i) { var c = Object.assign({}, e); c._i = i; return c; });
+    E.sort(function (a, b) { return a.t - b.t || a._i - b._i; });
+    var runE = E.filter(function (e) { return e.kind === "run"; })[0] || {};
+    var agents = (runE.agents || []).slice();
+    E.forEach(function (e) {
+      if (e.kind === "step" && e.agent && e.agent !== "intake" && agents.indexOf(e.agent) < 0) agents.push(e.agent);
+    });
+    agents = agents.slice(0, 3);
+    var runEnd = E.length ? E[E.length - 1].t : 0;
+    var of = function (k) { return E.filter(function (e) { return e.kind === k; }); };
+    var phases = of("phase"), props = of("proposal"), checked = of("checked"), evals = of("evaluation"),
+      rounds = of("round"), verifs = of("verification"), fixd = of("fixdecided"), msgs = of("message"),
+      reports = of("report"), resolvedE = of("resolved"), fabric = of("fabric")[0];
+    var nChecks = (checked[0] || verifs[0] || {}).total || 0;
+    var nextT = function (p) { var i = phases.indexOf(p); return i + 1 < phases.length ? phases[i + 1].t : runEnd; };
+    var nA = agents.length;
+    var words = ["zero", "one", "two", "three", "four", "five", "six"];
+    var nAw = words[nA] || String(nA);
+    var scorers = function (list) {
+      var who = {}; list.forEach(function (x) { if (agents.indexOf(x.agent) >= 0) who[x.agent] = 1; });
+      return Object.keys(who).length;
+    };
+    var segs = [];
+    var briefP = phases.filter(function (p) { return p.phase === "brief"; })[0];
+    var firstPhaseT = phases.length ? phases[0].t : 0;
+    segs.push({ key: "request", base: 2.5, fixed: true, rs: 0, re: briefP ? briefP.t : firstPhaseT,
+      cap: "A person describes the circuit in plain English", status: "run started: " + nA + " agents" });
+    var designP = phases.filter(function (p) { return p.phase === "design"; });
+    var verifyP = phases.filter(function (p) { return p.phase === "verify"; });
+    var fixP = phases.filter(function (p) { return p.phase === "fix"; });
+    var reportP = phases.filter(function (p) { return p.phase === "report"; })[0];
+    if (briefP) {
+      var bre = designP.length ? designP[0].t : nextT(briefP);
+      segs.push({ key: "brief", base: 2.5, rs: briefP.t, re: bre,
+        cap: "The request becomes a brief: ports, test sources, " + nChecks + " checks",
+        status: "intake agent is writing the brief" });
+    }
+    designP.forEach(function (p) {
+      var r = p.round, re = nextT(p);
+      var pr = props.filter(function (x) { return x.phase === "design" && x.round === r; });
+      var ids = {}; pr.forEach(function (x) { ids[x.proposal_id] = 1; });
+      var lastProp = clamp(maxT(pr, p.t), p.t, re);
+      var lastChk = clamp(maxT(checked.filter(function (c) { return ids[c.proposal_id]; }), lastProp), lastProp, re);
+      var rd = rounds.filter(function (x) { return x.phase === "design" && x.round === r; })[0];
+      var rdT = rd ? clamp(rd.t, lastChk, re) : re;
+      var lastEval = clamp(maxT(evals.filter(function (x) { return x.t >= lastChk && x.t <= rdT; }), lastChk), lastChk, rdT);
+      var b = 13 / designP.length;
+      var tie = !!(rd && (rd.rule === "human" || rd.rule === "tie"));
+      var waitMin = rd ? Math.round((rd.t - lastEval) / 60) : 0;
+      var decCap = tie
+        ? (waitMin >= 2 ? "Near-tie: the run waited " + waitMin + " min until the choice was recorded"
+          : "Near-tie: the choice is recorded")
+        : "A fixed rule decides: veto, Pareto, dominance, Nash product";
+      var decStatus = tie && waitMin >= 2 ? "near-tie: waiting " + waitMin + " min for the choice" : "deciding round " + r;
+      var evR = evals.filter(function (x) { return x.t >= lastChk && x.t <= rdT; });
+      var whoR = scorers(evR);
+      segs.push({ key: "propose", round: r, base: b * 0.5, rs: p.t, re: lastProp,
+        cap: r === 1 ? "Round 1: " + nAw + " agents design and simulate in parallel"
+          : "Round " + r + ": the agents revise their designs and simulate again",
+        status: "round " + r + ": " + nA + " agents designing" });
+      segs.push({ key: "checks", round: r, base: b * 0.07, rs: lastProp, re: lastChk, eng: true,
+        cap: "Every design gets the same " + nChecks + " checks, then " +
+          (whoR === nA ? "everyone scores everyone" : (words[whoR] || whoR) + " agents score the designs"),
+        status: "running " + nChecks + " checks on every proposal" });
+      segs.push({ key: "evaluate", round: r, base: b * 0.28, rs: lastChk, re: lastEval,
+        cap: null, status: "collecting the evaluations" });
+      // a near-tie that waited for its choice maps linearly, so the real clock runs through the wait
+      segs.push({ key: "decide", round: r, phase: "design", base: b * 0.15, rs: lastEval, re: re,
+        anchor: rd && !tie ? rd.t : null, aE: rd, af: 0.35, eng: true, cap: decCap, status: decStatus });
+    });
+    verifyP.forEach(function (p) {
+      var re = nextT(p);
+      var v = verifs.filter(function (x) { return x.t >= p.t && x.t <= re; })[0];
+      var cap = v ? "Verify: " + v.passed + " of " + v.total + " checks pass" +
+        (v.passed < v.total && fixP.length ? "; the fix round opens" : "") : "Verify the chosen design";
+      segs.push({ key: "verify", base: 2 / verifyP.length, rs: p.t, re: re, anchor: v ? v.t : null, aE: v, af: 0.4, eng: true,
+        cap: cap, status: "verifying the chosen design" });
+    });
+    fixP.forEach(function (p, j) {
+      var r = p.round, re = nextT(p), last = j === fixP.length - 1;
+      var pr = props.filter(function (x) { return x.phase === "fix" && x.round === r; });
+      var lastProp = clamp(maxT(pr, p.t), p.t, re);
+      var rd = rounds.filter(function (x) { return x.phase === "fix" && x.round === r; })[0];
+      var fd = fixd.filter(function (x) { return x.t >= p.t && x.t <= re; })[0];
+      var rdT = rd ? clamp(rd.t, lastProp, re) : (fd ? clamp(fd.t, lastProp, re) : re);
+      var lastEval = clamp(maxT(evals.filter(function (x) { return x.t >= lastProp && x.t <= rdT; }), lastProp), lastProp, rdT);
+      var de = last ? Math.max(rdT, fd ? clamp(fd.t, rdT, re) : rdT) : re;
+      var b = 6.5 / fixP.length;
+      var whoF = scorers(evals.filter(function (x) { return x.t >= lastProp && x.t <= rdT; }));
+      segs.push({ key: "fix", round: r, base: b * 0.5, rs: p.t, re: lastProp,
+        cap: "Fix round " + r + ": each agent proposes a fix for the failing check",
+        status: "fix round " + r + ": agents fixing" });
+      segs.push({ key: "fixeval", round: r, base: b * 0.3, rs: lastProp, re: lastEval, eng: true,
+        cap: "Each fix gets the same " + nChecks + " checks, then " +
+          (whoF === nA ? "every agent scores the fixes" : (words[whoF] || whoF) + " agents score the fixes"),
+        status: "checking and scoring the fixes" });
+      segs.push({ key: "fixdecide", round: r, phase: "fix", base: b * 0.2, rs: lastEval, re: de, anchor: rd ? rd.t : null, aE: rd, af: 0.35,
+        eng: true, cap: "A fixed rule picks the fix; it is adopted only if it verifies no worse",
+        status: "choosing the fix" });
+      if (last) {
+        var vf = verifs.filter(function (x) { return x.phase === "fix" && x.round === r; })[0] ||
+          verifs.filter(function (x) { return x.t >= de && x.t <= re; })[0];
+        segs.push({ key: "reverify", base: 1, rs: de, re: re, anchor: vf ? vf.t : null, aE: vf, af: 0.4, eng: true,
+          cap: vf ? "Re-verify: " + vf.passed + " of " + vf.total + " checks pass" : "Re-verify the fixed design",
+          status: "verifying the fixed design" });
+      }
+    });
+    if (reportP) {
+      var lastV = verifs[verifs.length - 1];
+      var res = resolvedE.length > 0;
+      segs.push({ key: "report", base: 2.5, rs: reportP.t, re: runEnd,
+        anchor: reports.length ? reports[reports.length - 1].t : null, aE: reports[reports.length - 1], af: 0.3, eng: true,
+        cap: (res ? "Resolved: " : "Finished: ") + (lastV ? lastV.passed + " of " + lastV.total + " checks, " : "") + "report written",
+        status: "writing the report" });
+    }
+    // fill 30 s: request is fixed, the rest share 27.5 s in proportion to their base shares
+    var free = 0; segs.forEach(function (s) { if (!s.fixed) free += s.base; });
+    var k = free > 0 ? (END - 2.5) / free : 0, v = 0;
+    segs.forEach(function (s) {
+      s.vs = v; s.L = s.fixed ? s.base : s.base * k; v += s.L; s.ve = v;
+      if (s.re < s.rs) s.re = s.rs;
+      if (s.anchor != null) s.anchor = clamp(s.anchor, s.rs, s.re);
+      if (s.aE) s.aE._av = s.vs + s.af * s.L;
+    });
+
+    var model = { E: E, agents: agents, segs: segs, runEnd: runEnd, nChecks: nChecks, events: [], envs: [],
+      caps: [], stats: [], request: safe(runE.request || ""),
+      dirN: fabric && fabric.directory_records ? fabric.directory_records.length : agents.length };
+    M = model;
+
+    function mapT(t) {
+      for (var i = 0; i < segs.length; i++) {
+        var s = segs[i];
+        if (t <= s.re + 1e-9 && t >= s.rs - 1e-9) {
+          // an anchor sitting on the segment end would pull the next segment's first events back to it
+          if (s.anchor != null && s.re - s.anchor < 1e-9 && t >= s.re - 1e-9 && i + 1 < segs.length) return segs[i + 1].vs;
+          return segV(s, t);
+        }
+      }
+      if (t < (segs[0] ? segs[0].rs : 0)) return 0;
+      return segs.length ? segs[segs.length - 1].ve : 0;
+    }
+    function segV(s, t) {
+      var span = s.re - s.rs;
+      if (s.anchor == null) return span > 1e-9 ? s.vs + s.L * (t - s.rs) / span : s.vs;
+      var a = s.anchor, fL = s.af * s.L;
+      if (t <= a) return a - s.rs > 1e-9 ? s.vs + fL * (t - s.rs) / (a - s.rs) : s.vs + fL;
+      return s.re - a > 1e-9 ? s.vs + fL + (s.L - fL) * (t - a) / (s.re - a) : s.ve;
+    }
+    model.mapT = mapT;
+
+    // ---------- envelopes ----------
+    // Scheduled first: a round's decision line, a verification line and an agent's "evaluate" idle follow
+    // their envelope, so nothing is printed before the messages it depends on have been sent.
+    var ev = model.events;
+    var add = function (v, fn) { ev.push({ v: v, fn: fn, o: ev.length }); };
+    var segOf = function (e) { for (var i = 0; i < segs.length; i++) if (segs[i].aE === e) return segs[i]; return null; };
+    var doneAt = function (agent, t, after) {      // the agent's last "done" step at or before t (and after `after`)
+      var d = null;
+      E.forEach(function (x) {
+        if (x.kind === "step" && x.state === "done" && x.agent === agent && x.t <= t + 1e-6 && x.t > after) d = x;
+      });
+      return d;
+    };
+    var raw = [], quiet = [];
+    if (msgs.length) {
+      var seenDec = {}, vi = 0;
+      msgs.forEach(function (m) {
+        var type = MSG_LABEL[m.type] || safe(m.type);
+        if (type === "control") { quiet.push(m.t); return; }      // counted, not drawn
+        var r = { t: m.t, type: type, sender: m.sender };
+        if (type === "decision") {
+          var key = m.phase + ":" + m.round;
+          if (seenDec[key]) { quiet.push(m.t); return; }
+          seenDec[key] = 1;
+          r.e = rounds.filter(function (x) { return x.phase === m.phase && x.round === m.round; })[0];
+        } else if (type === "verification") {
+          r.e = verifs[vi++];
+        } else if (type === "evaluation") {
+          r.done = doneAt(m.sender, m.t, -1);
+        }
+        raw.push(r);
+      });
+    } else {
+      props.forEach(function (p) { raw.push({ t: p.t, type: p.phase === "fix" ? "fix" : "proposal", sender: p.agent }); });
+      var groups = {};
+      checked.forEach(function (c) {
+        var p = props.filter(function (x) { return x.proposal_id === c.proposal_id; })[0];
+        var key = p ? p.phase + ":" + p.round : "x:" + c.t.toFixed(0);
+        groups[key] = Math.max(groups[key] || 0, c.t);
+      });
+      Object.keys(groups).forEach(function (k2) { raw.push({ t: groups[k2], type: "checks", sender: "moderator" }); });
+      var prevT = -1;
+      rounds.forEach(function (rd) {
+        var per = {};
+        evals.forEach(function (x) { if (x.t > prevT && x.t <= rd.t) per[x.agent] = Math.max(per[x.agent] || 0, x.t); });
+        agents.forEach(function (a) {
+          if (per[a] == null) return;
+          // evaluations are logged in one batch; each agent's own evaluation left when its evaluate step returned
+          var d = doneAt(a, per[a], prevT);
+          raw.push({ t: d ? d.t : per[a], type: "evaluation", sender: a, done: d });
+        });
+        raw.push({ t: rd.t, e: rd, type: "decision", sender: "moderator" });
+        prevT = rd.t;
+      });
+      verifs.forEach(function (x) { raw.push({ t: x.t, e: x, type: "verification", sender: "moderator" }); });
+    }
+    raw.forEach(function (r) {
+      r.v = mapT(r.t);
+      var sg = r.e ? segOf(r.e) : null;
+      // a decision must be delivered before its segment ends (the next round starts there)
+      if (sg && r.type === "decision") r.dl = sg.ve - LAND * ENV_DUR - 0.02;
+      else if (sg && r.type === "verification") r.dl = Math.max(sg.vs + 0.25, sg.ve - LAND * ENV_DUR - 0.02);
+    });
+    raw.sort(function (a, b) { return a.v - b.v || a.t - b.t; });
+    var lastStart = -1;
+    raw.forEach(function (r) { r.s = Math.max(r.v, lastStart + ENV_GAP); lastStart = r.s; });   // forward: keep the gap
+    for (var ri = raw.length - 1; ri >= 0; ri--) {                                            // backward: meet deadlines
+      if (raw[ri].dl != null) raw[ri].s = Math.min(raw[ri].s, raw[ri].dl);
+      if (ri + 1 < raw.length) raw[ri].s = Math.min(raw[ri].s, raw[ri + 1].s - ENV_GAP);
+    }
+    raw.forEach(function (r) {
+      r.from = r.sender === "moderator" || agents.indexOf(r.sender) < 0 ? -1 : agents.indexOf(r.sender);
+      r.to = [];
+      agents.forEach(function (a, i) { if (i !== r.from) r.to.push(i); });
+      add(r.s, function () { S.msgs++; });
+      if (r.e) { r.e._es = r.s; r.e._ev = r.s + (r.type === "decision" ? ARRIVE * ENV_DUR : 0); }
+      if (r.done) r.done._sv = Math.min(mapT(r.done.t), r.s);
+    });
+    quiet.forEach(function (t) { add(mapT(t), function () { S.msgs++; }); });
+    model.envs = raw;
+
+    // ---------- timed state changes ----------
+    var lastSim = -1, lastTool = {};
+    // ToolCall events are logged in a burst when the step returns; the calls themselves happened during
+    // the step, so each burst is spread evenly over that agent's step (start -> the step's end on screen).
+    (function () {
+      var stepStart = {}, bursts = [], cur = {};
+      E.forEach(function (e) {
+        if (e.kind === "step" && e.state === "start") { stepStart[e.agent] = e.t; cur[e.agent] = null; }
+        if (e.kind !== "tool") return;
+        var b = cur[e.agent];
+        if (!b || e.t - b.last > 1.0) { b = { agent: e.agent, start: stepStart[e.agent] != null ? stepStart[e.agent] : e.t, last: e.t, items: [] }; cur[e.agent] = b; bursts.push(b); }
+        b.items.push(e); b.last = e.t;
+      });
+      bursts.forEach(function (b) {
+        var n = b.items.length, v0 = mapT(b.start), v1 = Math.max(v0, mapT(b.last));
+        var d = E.filter(function (x) { return x.kind === "step" && x.state === "done" && x.agent === b.agent && x.t >= b.last - 1.0; })[0];
+        if (d && d._sv != null) v1 = Math.max(v0, Math.min(v1, d._sv - 0.03));
+        b.items.forEach(function (e, k) { e._tv = v0 + (v1 - v0) * (k + 1) / (n + 1); });
+      });
+    })();
+    var lastLine = 0;
+    E.forEach(function (e) {
+      var v = e._av != null ? e._av : mapT(e.t);
+      if (e.kind === "step") {
+        if (e.agent === "intake") {
+          if (e.state === "start") add(v, function () { S.spans++; });
+          else add(v, function () { S.calls++; });
+          return;
+        }
+        var ai = agents.indexOf(e.agent);
+        if (ai < 0) return;
+        if (e.state === "start") {
+          var label = { propose: "designing", evaluate: "evaluating", fix: "fixing" }[e.step] || safe(e.step);
+          add(v, function () { S.ag[ai].state = label; S.spans++; });
+        } else {
+          add(e._sv != null ? e._sv : v, function () { S.ag[ai].state = "idle"; S.calls++; });
+        }
+      } else if (e.kind === "sim") {
+        var vs = Math.max(v, lastSim + 0.03); lastSim = vs;
+        add(vs, function () { S.sims++; S.simFlash = vs; });
+      } else if (e.kind === "tool") {
+        var ti = agents.indexOf(e.agent);
+        if (ti < 0 || e._tv == null) return;
+        var vt = Math.max(e._tv, (lastTool[ti] == null ? -1 : lastTool[ti]) + 0.05); lastTool[ti] = vt;
+        add(vt, function () { S.ag[ti].tools++; });
+      } else if (e.kind === "proposal") {
+        var pi = agents.indexOf(e.agent);
+        if (pi >= 0) add(v, function () { S.ag[pi].label = trunc(e.label, 90); });
+      } else if (e.kind === "round") {
+        var ci = agents.indexOf(e.chosen_agent);
+        var head = e.phase === "fix" ? "Fix round " + e.round : "Round " + e.round;
+        var txt = head + ": " + (RULES[e.rule] || safe(e.rule)) + " → " + agentName(e.chosen_agent) +
+          (e.chosen_label ? ", " + trunc(e.chosen_label, 64) : "");
+        var rv = e._ev != null ? e._ev : v; lastLine = Math.max(lastLine, rv);
+        add(rv, function () { S.lines.push(txt); S.ag.forEach(function (a, i) { a.chosen = i === ci; }); });
+      } else if (e.kind === "verification") {
+        var vv = e._ev != null ? e._ev : v; lastLine = Math.max(lastLine, vv);
+        add(vv, function () { S.lines.push("Verify: " + e.passed + " of " + e.total + " checks pass"); });
+      } else if (e.kind === "resolved") {
+        var fm = /fixed in (\d+) round/.exec(e.summary || "");
+        var rtxt = "Resolved: every hard check passes" + (fm ? ", fixed in " + fm[1] + " round" + (fm[1] === "1" ? "" : "s") : "");
+        add(Math.max(v, lastLine + 0.35), function () { S.lines.push(rtxt); S.resolved = true; });
+      } else if (e.kind === "report") {
+        add(v, function () { S.report = true; });
+      }
+    });
+    if (designP.length) add(mapT(designP[0].t), function () { S.brief = true; });
+
+    // ---------- captions and engine status ----------
+    var caps = [{ v: 0, text: segs[0].cap }], stat = [{ v: 0, text: "waiting for a request" }, { v: TYPE_END, text: segs[0].status }];
+    segs.forEach(function (s, i) {
+      if (i === 0) return;
+      var sv = s.vs;
+      // a decide segment's caption starts when its decision envelope leaves, if that is earlier
+      if ((s.key === "decide" || s.key === "fixdecide") && s.aE && s.aE._es != null) sv = Math.min(sv, s.aE._es);
+      if (s.cap && s.cap !== caps[caps.length - 1].text) caps.push({ v: sv, text: s.cap });
+      if (s.status) stat.push({ v: Math.max(sv, TYPE_END), text: s.status });
+    });
+    // once a result is on screen, the engine says so
+    rounds.forEach(function (rd) {
+      if (rd._ev == null) return;
+      stat.push({ v: rd._ev, text: (rd.phase === "fix" ? "fix chosen: " : "round " + rd.round + " decided: ") + agentName(rd.chosen_agent), res: true });
+    });
+    verifs.forEach(function (x) {
+      var vv = x._ev != null ? x._ev : (x._av != null ? x._av : mapT(x.t));
+      stat.push({ v: vv, text: "verified: " + x.passed + " of " + x.total + " checks pass", res: true });
+    });
+    if (reports.length) stat.push({ v: mapT(reports[reports.length - 1].t), text: resolvedE.length ? "done: resolved, report written" : "done: report written" });
+    stat.forEach(function (s, i) { s.o = i; });
+    var bySeq = function (a, b) { return a.v - b.v || a.o - b.o; };
+    stat.sort(bySeq);
+    // a result stays readable for at least 0.8 s before the next phase's status replaces it
+    for (var si = 1; si < stat.length; si++) {
+      if (stat[si - 1].res && !stat[si].res && stat[si].v < stat[si - 1].v + 0.8) {
+        stat[si].v = stat[si - 1].v + 0.8;
+        // if the next result arrives before this status could be read, skip it
+        if (si + 1 < stat.length && stat[si + 1].v < stat[si].v + 0.5) { stat.splice(si, 1); si--; }
+      }
+    }
+    stat.sort(bySeq);
+    for (var c = 1; c < caps.length; c++) caps[c].v = Math.max(caps[c].v, caps[c - 1].v + CAP_MIN);
+    model.caps = caps; model.stat = stat;
+
+    ev.sort(function (a, b) { return a.v - b.v || a.o - b.o; });
+    return model;
+  }
+
+  // ---------- rendering ----------
+  function freshState() {
+    return { ag: M.agents.map(function () { return { state: "idle", tools: 0, label: "", chosen: false }; }),
+      sims: 0, spans: 0, calls: 0, msgs: 0, lines: [], report: false, brief: false, resolved: false, simFlash: -9 };
+  }
+  var dom = {}, pills = [];
+  function setText(el, txt) { if (el._t !== txt) { el._t = txt; el.textContent = txt; } }
+  function setClass(el, cls, on) { if (!!el["_c" + cls] !== on) { el["_c" + cls] = on; el.classList.toggle(cls, on); } }
+  function at(list, v) { var r = list[0]; for (var i = 0; i < list.length; i++) if (list[i].v <= v) r = list[i]; return r; }
+  function realAt(v) {
+    var segs = M.segs;
+    for (var i = 0; i < segs.length; i++) {
+      var s = segs[i];
+      if (v <= s.ve) {
+        var x = s.L > 0 ? (v - s.vs) / s.L : 1, span = s.re - s.rs;
+        if (s.anchor == null) return s.rs + span * clamp(x, 0, 1);
+        var a = s.anchor;
+        if (x <= s.af) return s.rs + (a - s.rs) * (s.af > 0 ? clamp(x / s.af, 0, 1) : 1);
+        return a + (s.re - a) * clamp((x - s.af) / (1 - s.af), 0, 1);
+      }
+    }
+    return M.runEnd;
+  }
+  function mmss(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+  function ease(x) { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+
+  function initDom() {
+    dom.cap = $("cap"); dom.typed = $("reqTyped"); dom.caret = $("caret"); dom.brief = $("briefLine");
+    dom.eng = $("eng"); dom.engStatus = $("engStatus"); dom.spice = $("spice"); dom.simN = $("simN");
+    dom.bar = $("bar"); dom.spanW = $("spanW"); dom.spanN = $("spanN"); dom.dirN = $("dirN"); dom.decLines = $("decLines");
+    dom.stTime = $("stTime"); dom.stCalls = $("stCalls"); dom.stSims = $("stSims"); dom.stMsgs = $("stMsgs");
+    dom.report = $("report"); dom.reportText = $("reportText"); dom.req = $("req");
+    dom.ag = [0, 1, 2].map(function (i) {
+      var root = $("ag" + i);
+      return { root: root, state: root.querySelector(".state"), tools: root.querySelector(".tools .num"),
+        lbl: root.querySelector(".lbl"), tag: root.querySelector(".tag") };
+    });
+    var host = $("pills");
+    for (var i = 0; i < 24; i++) { var p = document.createElement("div"); p.className = "pill"; host.appendChild(p); pills.push(p); }
+  }
+
+  function renderAt(v) {
+    while (applied < M.events.length && M.events[applied].v <= v) { M.events[applied].fn(); applied++; }
+    // caption, request typing, engine
+    setText(dom.cap, at(M.caps, v).text);
+    var req = M.request, n = Math.round(req.length * clamp((v - TYPE_START) / (TYPE_END - TYPE_START), 0, 1));
+    setText(dom.typed, req.slice(0, n));
+    dom.caret.style.display = v < TYPE_END ? "inline-block" : "none";
+    setClass(dom.req, "active", v < TYPE_END);
+    setText(dom.brief, S.brief ? "Brief written: " + M.nChecks + " checks" : "");
+    setText(dom.engStatus, at(M.stat, v).text);
+    var seg = null; for (var i = 0; i < M.segs.length; i++) if (v >= M.segs[i].vs && v < M.segs[i].ve) seg = M.segs[i];
+    setClass(dom.eng, "active", !!(seg && (seg.eng || seg.key === "brief")) && v < END);
+    // agents
+    S.ag.forEach(function (a, i) {
+      var d = dom.ag[i];
+      setText(d.state, a.state); setText(d.tools, String(a.tools)); setText(d.lbl, a.label);
+      setClass(d.root, "active", a.state !== "idle");
+      d.tag.style.display = a.chosen ? "block" : "none";
+    });
+    setText(dom.simN, String(S.sims));
+    setClass(dom.spice, "active", v - S.simFlash < 0.15);
+    setText(dom.spanN, String(S.spans)); setText(dom.spanW, S.spans === 1 ? "span" : "spans"); setText(dom.dirN, String(M.dirN));
+    // decisions
+    var html = S.lines.length + ":" + S.lines[S.lines.length - 1];
+    if (dom.decLines._k !== html) {
+      dom.decLines._k = html; dom.decLines.innerHTML = "";
+      S.lines.slice(-7).forEach(function (t, i, arr) {
+        var d = document.createElement("div"); d.className = "dline" + (i === arr.length - 1 ? " new" : "");
+        d.textContent = t; dom.decLines.appendChild(d);
+      });
+    }
+    setText(dom.stTime, mmss(realAt(v))); setText(dom.stCalls, String(S.calls));
+    setText(dom.stSims, String(S.sims)); setText(dom.stMsgs, String(S.msgs));
+    setText(dom.reportText, S.report ? "report.pdf, report.tex" : "not written yet");
+    setClass(dom.report, "active", S.report);
+    // envelopes: full size the whole time (22 px text), every frame clean. An agent's envelope slides out
+    // from under its box and a delivered copy slides back up under the recipient's box (the box covers it);
+    // in the bar the sender's envelope is replaced by one copy per recipient in a single cut.
+    var used = 0, barHot = false;
+    for (var k = 0; k < M.envs.length; k++) {
+      var e = M.envs[k], x = (v - e.s) / ENV_DUR;
+      if (x < 0 || x >= LAND) continue;
+      if (x < 0.56) {
+        var px, py, open = 1, left = false;
+        if (e.from < 0) { px = MOD_X; py = L2_Y; barHot = true; }
+        else {
+          px = AG_X[e.from] + AG_W / 2 + SEND_DX;
+          py = x < 0.12 ? HIDE_Y + (G_Y - HIDE_Y) * ease(x / 0.12) : path(ease((x - 0.14) / 0.16), G_Y, L1_Y);
+          if (x >= 0.30) barHot = true;
+        }
+        used = placePill(used, e.type, px, py, open, left);
+      } else {
+        var y0 = e.from < 0 ? L2_Y : L1_Y;
+        var open2 = 1;
+        var ty = x < 0.84 ? path(ease((x - 0.62) / 0.16), y0, G_Y) : G_Y + (HIDE_Y - G_Y) * ease((x - 0.84) / (LAND - 0.84));
+        for (var r = 0; r < e.to.length; r++) {
+          used = placePill(used, e.type, AG_X[e.to[r]] + AG_W / 2 + RECV_DX, ty, open2, false);
+        }
+      }
+    }
+    for (var u = used; u < pills.length; u++) if (pills[u]._on) { pills[u]._on = false; pills[u].style.display = "none"; }
+    setClass(dom.bar, "active", barHot);
+  }
+  // vertical move from yA to yB that never rests across the bar's top border: the band where a pill would
+  // straddle the border (OK_ABOVE..OK_INSIDE) is skipped in a single frame
+  var OK_ABOVE = 456, OK_INSIDE = 504;
+  function path(q, yA, yB) {
+    var lo = Math.min(yA, yB), hi = Math.max(yA, yB), f = yA <= yB ? q : 1 - q;
+    if (hi <= OK_ABOVE || lo >= OK_INSIDE) return lo + (hi - lo) * f;
+    var a = OK_ABOVE - lo, b = hi - OK_INSIDE, d = (a + b) * f;
+    return d <= a ? lo + d : OK_INSIDE + (d - a);
+  }
+  function placePill(i, label, x, y, open, fromLeft) {
+    if (i >= pills.length) return i;
+    var p = pills[i];
+    if (!p._on) { p._on = true; p.style.display = "block"; }
+    setText(p, label);
+    p.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+    var cut = ((1 - open) * 50).toFixed(2);
+    var cutL = fromLeft ? "0" : cut + "%", cutR = fromLeft ? ((1 - open) * 100).toFixed(2) + "%" : cut + "%";
+    p.style.clipPath = open >= 1 ? "none" : "inset(0 " + cutR + " 0 " + cutL + " round 20px)";
+    p.dataset.open = open.toFixed(3);
+    return i + 1;
+  }
+
+  window.loadTimeline = function (json) {
+    var tl = typeof json === "string" ? JSON.parse(json) : json;
+    build(tl);
+    if (!dom.cap) initDom();
+    applied = 0; S = freshState();
+    renderAt(0);
+    return { segments: M.segs.map(function (s) { return [s.key, s.round || 0, +s.vs.toFixed(2), +s.ve.toFixed(2)]; }),
+      envelopes: M.envs.map(function (e) { return [e.type, e.sender, +e.v.toFixed(2), +e.s.toFixed(2)]; }), captions: M.caps.map(function (c) { return [+c.v.toFixed(2), c.text]; }) };
+  };
+  window.seek = function (v) {   // inspection helper: render the state at video time v
+    applied = 0; S = freshState(); $("stage").style.visibility = "visible"; renderAt(Math.min(v, END));
+  };
+  window.start = function () {
+    if (!M) return;
+    $("stage").style.visibility = "visible";
+    var t0 = null;
+    function tick(now) {
+      if (t0 === null) t0 = now;
+      var v = (now - t0) / 1000;
+      renderAt(Math.min(v, END));
+      if (v >= HOLD) { window.done = true; return; }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  };
+})();
+</script>
+</body>
+</html>

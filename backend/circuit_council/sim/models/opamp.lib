@@ -1,0 +1,58 @@
+* Behavioural single-pole op-amp. Pins: inp inn out vcc vee
+* PARAMS: GBW (Hz), AOL (V/V), SR (slew rate, V/s), VOH / VOL (how far the output stays below VCC / above VEE,
+* V), VSMIN (lowest total supply VCC-VEE at which it amplifies, V), ROUT (ohm), ISC (output current limit, A),
+* IQ (quiescent supply current, A). Verified on ngspice 47 (docs/decisions.md, review fixes v2): the output slews
+* at SR, saturates VOH/VOL inside the rails on any supply, and stops amplifying below VSMIN.
+.subckt OPAMP_BEHAV inp inn out vcc vee PARAMS: GBW=1e6 AOL=1e5 SR=10e6 VOH=0.03 VOL=0.03 VSMIN=0 ROUT=50 ISC=0.025 IQ=1.5m
+Rin inp inn 1e9
+* (ngspice pastes a {param expression} into a B source as text: each one is wrapped in parentheses)
+* gm stage into a pole: AOL = gm*Rp ; GBW = gm/(2*pi*Cp). The stage current is clamped to +-SR*Cp (tanh, slope gm
+* for small inputs), so V(mid) and the output slew at most SR; below VSMIN of supply the stage gives no current.
+B1 0 mid I = ({SR*1e-3/(2*3.141592653589793*GBW)}) * tanh(1e-3*V(inp,inn)/({SR*1e-3/(2*3.141592653589793*GBW)})) * (0.5 + 0.5*tanh((V(vcc)-V(vee)-({VSMIN}))/0.1))
+Rp mid 0 {AOL/1e-3}
+Cp mid 0 {1e-3/(2*3.141592653589793*GBW)}
+* anti-windup: the integrator node is clamped 0.5 V (plus a diode drop) beyond the output limits, so an
+* overdriven output recovers within about 1 V / SR
+Bwh wh 0 V = V(vcc) - {VOH} + 0.5
+Bwl wl 0 V = V(vee) + {VOL} - 0.5
+Dw1 mid wh dclamp
+Dw2 wl mid dclamp
+* output limits VCC-VOH and VEE+VOL: a smooth min then max of V(mid) (10 mV knee; slope 1 in the linear region,
+* so AOL is unchanged)
+Bc1 c1 0 V = 0.5*(V(mid) + V(vcc) - {VOH} - sqrt((V(mid) - V(vcc) + {VOH})*(V(mid) - V(vcc) + {VOH}) + 1e-4))
+Bout outi 0 V = 0.5*(V(c1) + V(vee) + {VOL} + sqrt((V(c1) - V(vee) - {VOL})*(V(c1) - V(vee) - {VOL}) + 1e-4))
+* output stage: current limited to +-ISC (smooth tanh limiter), sourced from vcc when positive and sunk into vee
+* when negative, so the supplies see the load current; IQ is the quiescent supply current
+Bpos vcc out I = max({ISC} * tanh( (V(outi) - V(out)) / ({ROUT} * {ISC}) ), 0)
+Bneg vee out I = min({ISC} * tanh( (V(outi) - V(out)) / ({ROUT} * {ISC}) ), 0)
+Iq vcc vee DC {IQ}
+.model dclamp D(is=1e-12 n=1)
+.ends OPAMP_BEHAV
+.model D1N4148 D(is=2.52e-9 rs=0.568 n=1.752 cjo=4e-12 m=0.4 tt=20e-9 bv=100 ibv=1e-7)
+
+* ---- named op-amps: single pole, slew limit, part-specific output swing and minimum supply, current limit.
+* Pins: inp inn out vcc vee. Values are datasheet typicals.
+* OPAMP: idealised generic part (output 30 mV from the rails, 10 V/us, works on any supply); GBW, AOL and SR settable
+.subckt OPAMP inp inn out vcc vee PARAMS: GBW=1e6 AOL=1e5 SR=10e6
+X1 inp inn out vcc vee OPAMP_BEHAV GBW={GBW} AOL={AOL} SR={SR}
+.ends OPAMP
+* TL072: JFET-input dual, 3 MHz GBW, 13 V/us, output 1.5 V from each rail, needs 7 V (+-3.5 V) or more
+.subckt TL072 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMP_BEHAV GBW=3e6 AOL=2e5 SR=13e6 VOH=1.5 VOL=1.5 VSMIN=7 ISC=0.04
+.ends TL072
+* LM358: low-power dual, 1 MHz GBW, 0.3 V/us, output to 1.5 V below VCC and 20 mV above VEE, needs 3 V or more
+.subckt LM358 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMP_BEHAV GBW=1e6 AOL=1e5 SR=0.3e6 VOH=1.5 VOL=0.02 VSMIN=3 ISC=0.02
+.ends LM358
+* LM741: classic, 1 MHz GBW, 0.5 V/us, output 1.5 V from each rail, needs 10 V (+-5 V) or more
+.subckt LM741 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMP_BEHAV GBW=1e6 AOL=2e5 SR=0.5e6 VOH=1.5 VOL=1.5 VSMIN=10 ISC=0.025
+.ends LM741
+* MCP6002: rail-to-rail CMOS, 1 MHz GBW, 0.6 V/us, output 25 mV from each rail, works from 1.8 V (max 6 V)
+.subckt MCP6002 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMP_BEHAV GBW=1e6 AOL=1e5 SR=0.6e6 VOH=0.025 VOL=0.025 VSMIN=1.8 ISC=0.02
+.ends MCP6002
+* OPA2134: audio FET-input, 8 MHz GBW, 20 V/us, output 1 V from each rail, needs 5 V (+-2.5 V) or more
+.subckt OPA2134 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMP_BEHAV GBW=8e6 AOL=1e6 SR=20e6 VOH=1.0 VOL=1.0 VSMIN=5 ISC=0.04
+.ends OPA2134

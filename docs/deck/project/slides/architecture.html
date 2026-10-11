@@ -1,0 +1,29 @@
+<section id="architecture" data-transition="fade" style="background:#FFFFFF;color:#000000;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px;display:flex;flex-direction:column;gap:36px">
+<h2 style="font-size:64px;font-weight:600;line-height:1.1">Architecture, and where AGNTCY sits</h2>
+<div style="display:flex;gap:40px;align-items:start">
+<div style="width:900px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:12px">
+<div style="flex:1;padding:16px;border:2px solid #000000"><p style="font-size:24px;font-weight:600;text-align:center">Engine</p><p style="font-size:20px;text-align:center">brief, rounds, decision rule, verify, fix, report</p></div>
+<div style="flex:1;padding:16px;border:2px solid #000000"><p style="font-size:24px;font-weight:600;text-align:center">N designer agents</p><p style="font-size:20px;text-align:center">LLM steps: propose, evaluate, fix. JSON in, JSON out</p></div>
+</div>
+<div style="display:flex;justify-content:center"><x-shape kind="arrow-down" style="width:22px;height:30px;background:#000000"></x-shape></div>
+<div style="padding:16px;border:2px solid #000000"><p style="font-size:24px;font-weight:600;text-align:center">Four tools, metered per step</p><p style="font-size:20px;text-align:center">simulate · run_checks · part_info · render_schematic, over a sandboxed ngspice runner with a parts catalogue</p></div>
+<div style="display:flex;justify-content:center"><x-shape kind="arrow-down" style="width:22px;height:30px;background:#000000"></x-shape></div>
+<div style="padding:16px;border:2px solid #000000"><p style="font-size:24px;font-weight:600;text-align:center">AGNTCY fabric</p><p style="font-size:20px;text-align:center"><b>SLIM</b>: one group session per run, a moderator App invites one App per agent, every message is a signed envelope · <b>Directory</b>: one OASF record per agent (role, model, tools, public key) · <b>Observe</b>: spans for run, phase, step, tool, decision</p></div>
+<div style="display:flex;justify-content:center"><x-shape kind="arrow-down" style="width:22px;height:30px;background:#000000"></x-shape></div>
+<div style="display:flex;gap:12px">
+<div style="flex:1;padding:16px;border:2px solid #000000"><p style="font-size:24px;font-weight:600;text-align:center">Event log</p><p style="font-size:20px;text-align:center">every state change, one JSONL file per run</p></div>
+<div style="flex:1;padding:16px;border:2px solid #000000"><p style="font-size:24px;font-weight:600;text-align:center">CLI · web UI · report</p><p style="font-size:20px;text-align:center">all read the same log</p></div>
+</div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<h3 style="font-size:30px;font-weight:600">How the agents communicate</h3>
+<p style="font-size:22px;line-height:1.4"><b>1.</b> The engine calls an agent's model with a step context. The model answers with JSON and never touches the network.</p>
+<p style="font-size:22px;line-height:1.4"><b>2.</b> The answer (a proposal, verdicts or a fix) is wrapped in an envelope, signed with that agent's key and published on the agent's own SLIM App. The moderator publishes checks, decisions and verifications the same way.</p>
+<p style="font-size:22px;line-height:1.4"><b>3.</b> Each agent's next prompt is built from its own inbox: only envelopes whose signature verifies and whose netlist hash matches. An agent argues about what it actually received; a lost message is recorded, never guessed.</p>
+<p style="font-size:22px;line-height:1.4"><b>4.</b> The trace context rides inside each envelope, so a run is traceable from the first proposal to the final verification, and replayable from its wire record.</p>
+<p style="font-size:22px;line-height:1.4"><b>Measured</b> on one three-agent run: 26 messages, 78 of 78 deliveries verified, 0 signature failures, 1.2 ms p95 publish latency. Offline, the same code runs on an in-process bus and says so.</p>
+</div>
+</div>
+<aside>The fabric is load-bearing, not decorative: what an agent evaluates is what it received through SLIM. Directory records make the agents discoverable; Observe traces each run end to end. The models themselves never see the transport.</aside>
+</section>
