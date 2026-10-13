@@ -1,19 +1,15 @@
-"""The fabric: signed envelopes, the in-process bus, the engine's use of it, and (live only) AGNTCY SLIM,
-the AGNTCY Directory and the Observe SDK. Fakes, not mocks; everything but the live tests is offline."""
+"""Signed local messages, delivery isolation, engine integration and historical log compatibility."""
 
 from __future__ import annotations
 
 import asyncio
 import collections
 import json
-import os
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 from circuit_council.agents.roster import agent_ids
-from circuit_council.config import get_settings
+from circuit_council.config import Settings
 from circuit_council.council.engine import RunEngine
 from circuit_council.domain.state import fold
 from circuit_council.fabric import (
@@ -32,7 +28,6 @@ from circuit_council.llm.prompt_block import parse_context
 from circuit_council.runs import RunManager
 
 LOWPASS = "RC low-pass filter with 1 kHz cutoff for a 1 Vpp signal"
-live = pytest.mark.skipif(os.environ.get("CC_AGNTCY_LIVE") != "1", reason="needs the AGNTCY containers; set CC_AGNTCY_LIVE=1")
 
 
 def _env(sender: str = "agent1", **kw) -> Envelope:
@@ -167,7 +162,7 @@ def test_engine_run_writes_a_verified_wire_record(runs_dir):
     assert stats["delivered"] == stats["expected_deliveries"] == len(out) * 3
     assert fold(st.run_id, events).fabric == st.fabric
     html = Path(st.report_path).read_text(encoding="utf-8")
-    assert "in-process bus (not AGNTCY)" in html and f"{stats['messages']} messages" in html
+    assert "in-process bus" in html and f"{stats['messages']} messages" in html
 
 
 class DropOne(LocalTransport):
@@ -202,166 +197,108 @@ def test_evaluate_context_comes_from_the_inbox(runs_dir):
     assert st.fabric.stats["missed"] == 1 and st.fabric.stats["missing_or_late"] >= 1
 
 
-@pytest.mark.spice
-def test_slim_unavailable_fails_fast_before_any_model_call(runs_dir, monkeypatch):
-    monkeypatch.setitem(sys.modules, "slim_bindings", None)  # as if the optional package were not installed
-    settings = get_settings().model_copy(update={"fabric": "slim"})
-    _, st, log = run_request(runs_dir, LOWPASS, settings=settings, agents=2, build_report=False)
-    assert st.status == "failed" and "slim" in st.outcome.lower() and st.llm.calls == 0
-    assert not any(e.kind in ("StepStarted", "BriefDrafted", "FabricOpened") for e in log.read())
+class FailStart(LocalTransport):
+    async def start(self):
+        await super().start()
+        if self.agent_id == "agent1":
+            raise RuntimeError("cannot start inbox")
 
 
-@pytest.mark.spice
-def test_a_failure_after_the_fabric_opens_closes_it_and_ends_the_run(runs_dir, monkeypatch):
-    from circuit_council.fabric import telemetry
-
-    def broken(*a, **k):
-        raise ValueError("Port could not be cast to integer value as '43l8'")
-
-    monkeypatch.setattr(telemetry, "init_observability", broken)
-    fabric = CouncilFabric("local")
+def test_bus_setup_failure_closes_transports_before_any_model_call(runs_dir):
+    fabric = CouncilFabric(transport_factory=FailStart)
     _, st, log = run_request(runs_dir, LOWPASS, agents=2, build_report=False, fabric=fabric)
-    assert st.status == "failed" and "43l8" in st.outcome and st.llm.calls == 0
-    assert fabric.closed, "the transports are closed again"
+    assert st.status == "failed" and "cannot start inbox" in st.outcome and st.llm.calls == 0
+    assert not any(e.kind in ("StepStarted", "BriefDrafted", "FabricOpened") for e in log.read())
+    assert all(not t.bus.queues for t in fabric.transports.values())
+
+
+def test_a_failure_after_the_bus_opens_closes_it_and_ends_the_run(runs_dir, monkeypatch):
+    from circuit_council.runs import EventLog
+
+    original = EventLog.emit
+
+    def broken(self, kind, payload=None):
+        if kind == "FabricOpened":
+            raise ValueError("could not announce bus")
+        return original(self, kind, payload)
+
+    monkeypatch.setattr(EventLog, "emit", broken)
+    fabric = CouncilFabric()
+    _, st, log = run_request(runs_dir, LOWPASS, agents=2, build_report=False, fabric=fabric)
+    assert st.status == "failed" and "could not announce bus" in st.outcome and st.llm.calls == 0
+    assert fabric.closed
     assert not any(e.kind in ("StepStarted", "FabricOpened", "FabricClosed") for e in log.read())
 
 
-class _SlowFailingNode:
-    async def connect(self):
-        await asyncio.sleep(0.05)
-        raise ConnectionError("connection refused")
-
-
-async def test_two_slim_opens_at_once_cannot_both_pass_the_one_council_guard(monkeypatch):
-    import types
-
-    from circuit_council.fabric import session, slim
-
-    monkeypatch.setitem(sys.modules, "slim_bindings", types.ModuleType("slim_bindings"))
-    monkeypatch.setattr(slim, "node_for", lambda settings: _SlowFailingNode())
-    settings = get_settings().model_copy(update={"fabric": "slim"})
-    a, b = CouncilFabric("slim", settings=settings), CouncilFabric("slim", settings=settings)
-    res = await asyncio.gather(a.open("runA", ["agent1", "agent2"]), b.open("runB", ["agent1", "agent2"]), return_exceptions=True)
-    msgs = sorted(str(r) for r in res)
-    assert all(isinstance(r, session.FabricError) for r in res)
-    assert "not reachable" in msgs[0] and "another council run (runA)" in msgs[1], msgs
-    assert not session._SLIM_OPEN, "a failed connect releases the slot"
-
-
-def test_otlp_endpoint_is_normalised_and_a_bad_port_is_unreachable_not_a_crash():
-    from circuit_council.fabric import telemetry
-
-    assert telemetry.normalise_endpoint("localhost:4318") == "http://localhost:4318"
-    assert telemetry.normalise_endpoint("https://c:4318/") == "https://c:4318"
-    assert telemetry.normalise_endpoint(None) == "http://localhost:4318"
-    assert telemetry._collector_reachable("http://localhost:43l8") is False
-    from circuit_council import cli
-
-    assert cli._tcp_ok("http://localhost:43l8", 4318) is False
-
-
-def test_file_traces_go_to_each_spans_own_run(tmp_path):
-    pytest.importorskip("opentelemetry.sdk")
-    from circuit_council.fabric import telemetry
-    from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-
-    provider = TracerProvider()  # local, not the global provider: other tests keep observability off
-    provider.add_span_processor(SimpleSpanProcessor(telemetry._jsonl_exporter()))
-    tracer = provider.get_tracer("t")
-    telemetry._PATHS.update({"runA": str(tmp_path / "A.jsonl"), "runB": str(tmp_path / "B.jsonl")})
+async def test_concurrent_local_runs_have_separate_inboxes():
+    a, b = CouncilFabric(), CouncilFabric()
+    await asyncio.gather(a.open("runA", ["agent1", "agent2"]), b.open("runB", ["agent1", "agent2"]))
     try:
-        with tracer.start_as_current_span("council.run", attributes={"run_id": "runA"}):
-            with tracer.start_as_current_span("sdk.untagged"):
-                pass
-        with tracer.start_as_current_span("council.step", attributes={"run_id": "runB"}):
-            pass
+        await asyncio.gather(a.publish("agent1", "proposal", {"id": "A"}), b.publish("agent1", "proposal", {"id": "B"}))
+        got_a, got_b = await asyncio.gather(*[
+            f.inbox("agent2", "proposal", phase="", round=0, expected_senders=["agent1"])
+            for f in (a, b)
+        ])
+        assert [e.payload["id"] for e in got_a] == ["A"]
+        assert [e.payload["id"] for e in got_b] == ["B"]
     finally:
-        telemetry.release_run("runA")
-        telemetry.release_run("runB")
-    a = [json.loads(x)["name"] for x in (tmp_path / "A.jsonl").read_text().splitlines()]
-    b = [json.loads(x)["name"] for x in (tmp_path / "B.jsonl").read_text().splitlines()]
-    assert b == ["council.step"] and "council.run" in a and "council.step" not in a
+        await asyncio.gather(a.close(), b.close())
 
 
-def test_the_suite_ignores_dotenv_and_stays_offline():
-    s = get_settings()
-    assert os.environ["CC_ENV_FILE"] == "none" and s.fabric == "local" and s.observability == "off" and s.directory_endpoint == ""
+def test_removed_settings_cannot_enable_external_services(tmp_path, monkeypatch):
+    env = tmp_path / ".env"
+    env.write_text("CC_FABRIC=slim\nCC_DIRECTORY_ENDPOINT=localhost:8888\nCC_OBSERVABILITY=otlp\nCC_SLIM_SHARED_SECRET=short\n")
+    monkeypatch.setenv("CC_FABRIC", "slim")
+    settings = Settings(_env_file=env)
+    assert CouncilFabric(settings=settings).mode == "local"
+    assert not {"fabric", "directory_endpoint", "observability", "slim_shared_secret", "slim_endpoint", "otlp_endpoint"} & Settings.model_fields.keys()
+    with pytest.raises(ValueError, match="only local is supported"):
+        CouncilFabric("slim")
 
 
-# --- cli check offline ---------------------------------------------------------------------------------------
+def test_historical_wire_record_and_run_metadata_still_load(tmp_path):
+    from circuit_council.domain.events import Event
+    from circuit_council.report.builder import render_report
+    from circuit_council.report.paper import build_paper
+
+    ids = DevIdentityProvider(["agent1"])
+    old = ids.sign_envelope(_env(transport="slim", trace={"traceparent": "old-trace"}))
+    loaded = Envelope.from_bytes(old.to_bytes())
+    assert ids.verify_envelope(loaded) and loaded.trace == old.trace
+    st = fold("r1", [Event(run_id="r1", seq=1, ts="2026-10-11T00:00:00Z", kind="FabricOpened", payload={
+        "mode": "slim", "transport_label": "historical group session", "channel": "old-channel",
+        "directory": [{"agent": "agent1", "cid": "old-cid"}], "observability": "otlp",
+    })])
+    assert st.fabric.mode == "slim" and st.fabric.directory[0]["cid"] == "old-cid"
+    assert st.fabric.transport_label == "historical group session"
+    assert "historical group session" in render_report(st)
+    paper = build_paper(st, tmp_path / "paper", pdf=False)
+    for kind in ("html", "tex"):
+        assert "historical group session" in Path(paper[kind]).read_text(encoding="utf-8")
 
 
-def test_cli_check_works_offline_without_the_optional_packages(monkeypatch, capsys):
-    import importlib.util
+def test_cli_check_does_not_import_or_probe_removed_services(monkeypatch, capsys):
+    import builtins
+    import socket
 
     from circuit_council import cli
 
-    real = importlib.util.find_spec
-    optional = ("slim_bindings", "agntcy", "ioa_observe", "opentelemetry")
-    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None if name.split(".")[0] in optional else real(name, *a))
-    monkeypatch.setattr(cli, "_tcp_ok", lambda *a, **k: False)
-    lines = cli.fabric_check_lines(get_settings())
-    text = "\n".join(lines)
-    assert "fabric: local (in-process bus)" in text and "slim-bindings not installed" in text
-    assert "agntcy-dir not installed" in text and "unreachable" in text and "cryptography installed" in text
+    original = builtins.__import__
+
+    def guarded(name, *args, **kwargs):
+        assert name.split(".")[0] not in {"slim_bindings", "agntcy", "ioa_observe", "opentelemetry"}
+        return original(name, *args, **kwargs)
+
+    def no_network(*args, **kwargs):
+        pytest.fail("CLI diagnostics must not probe network services")
+
+    monkeypatch.setattr(builtins, "__import__", guarded)
+    monkeypatch.setattr(socket, "create_connection", no_network)
     assert cli.cmd_check(__import__("argparse").Namespace()) == 0
-    assert "agntcy packages" in capsys.readouterr().out
-    assert cli.fabric_line({"mode": "local"}, 3) == "fabric: in-process bus (CC_FABRIC=slim for AGNTCY SLIM)"
-    line = cli.fabric_line({"mode": "slim", "channel": "circuit_council/council/R", "invited": {"agent1": "invited", "agent2": "invited"}, "directory": [{"cid": "x"}], "observability": "otlp"}, 2)
-    assert line.startswith("fabric: AGNTCY SLIM group session circuit_council/council/R · 2 agents invited · Directory: 1 records")
-
-
-# --- live: the real AGNTCY services (CC_AGNTCY_LIVE=1) ---------------------------------------------------------
-
-
-@pytest.mark.live
-@live
-async def test_live_slim_round_trip(tmp_path):
-    settings = get_settings().model_copy(update={"fabric": "slim"})
-    fab = CouncilFabric("slim", settings=settings, log_path=tmp_path / "fabric.jsonl")
-    info = await fab.open(f"live-{os.getpid()}", ["agent1", "agent2"])
-    try:
-        assert info["mode"] == "slim" and info["invited"] == {"agent1": "invited", "agent2": "invited"}
-        await fab.publish("agent1", "proposal", {"proposal_id": "p1", "inf": float("inf")}, phase="design", round=1)
-        await fab.publish(MODERATOR, "control", {"event": "round_open"}, phase="design", round=1)
-        got = await fab.inbox("agent2", "proposal", phase="design", round=1, expected_senders=["agent1"], timeout_s=10)
-        assert [e.payload["proposal_id"] for e in got] == ["p1"] and got[0].transport == "slim"
-        ctl = await fab.inbox("agent2", "control", phase="design", round=1, expected_senders=[MODERATOR], timeout_s=10)
-        assert ctl and fab.stats()["signature_failures"] == 0
-    finally:
-        await fab.close()
-
-
-@pytest.mark.live
-@live
-def test_live_directory_register_and_discover(tmp_path):
-    from circuit_council.fabric.directory import discover_agents, register_agents
-
-    settings = get_settings().model_copy(update={"directory_endpoint": "localhost:8888", "runs_dir": tmp_path})
-    ids = DevIdentityProvider(["agent1", "agent2"])
-    recs = register_agents(settings, ["agent1", "agent2"], {"agent1": "test:canned", "agent2": "test:canned"}, ids)
-    assert [r["agent"] for r in recs] == ["agent1", "agent2"] and all(r["cid"].startswith("baea") for r in recs)
-    again = register_agents(settings, ["agent1", "agent2"], {"agent1": "test:canned", "agent2": "test:canned"}, ids)
-    assert [r["cid"] for r in again] == [r["cid"] for r in recs] and {r["status"] for r in again} == {"cached"}
-    found = discover_agents(settings, model="test:canned")
-    assert {"circuit_council/agents/agent1", "circuit_council/agents/agent2"} <= {r["name"] for r in found}
-
-
-@pytest.mark.live
-@live
-def test_live_otlp_mode(tmp_path):
-    # Observe.init is process-global: run it in a fresh interpreter so other tests keep observability off
-    code = (
-        "from circuit_council.fabric import telemetry as t\n"
-        f"mode = t.init_observability('otlp', otlp_endpoint='http://localhost:4318', trace_path=__import__('pathlib').Path({str(tmp_path / 'traces.jsonl')!r}))\n"
-        "with t.span('council.run', run_id='live-otlp'):\n"
-        "    tp = t.inject_trace()\n"
-        "t.flush()\n"
-        "print(mode, 'traceparent' in tp)\n"
-    )
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, env={**os.environ, "PYTHONPATH": "backend"})
-    assert out.stdout.strip().splitlines()[-1] == "otlp True", out.stderr[-2000:]
+    out = capsys.readouterr().out
+    assert "in-process bus" in out and "cryptography installed" in out
+    assert all(name not in out for name in ("AGNTCY", "SLIM", "Directory", "OTLP"))
+    assert cli.fabric_line({"mode": "local"}, 3) == "fabric: in-process bus"
 
 
 def test_fabric_jsonl_lines_are_plain_json(tmp_path):

@@ -1,4 +1,4 @@
-"""The envelope every council message travels in, over SLIM or the in-process bus.
+"""The envelope every council message travels in, on the in-process bus.
 
 ``canonical_bytes`` (sorted-key compact JSON of everything but the signature) is what the sender signs. Payloads
 are made plain JSON before they go in (:func:`plain`): numpy values become numbers, and a non-finite float becomes
@@ -18,11 +18,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from circuit_council.domain.serialize import jsonable
 
 ENVELOPE_SCHEMA_VERSION = "circuit_council.fabric.envelope/0.1.0"
-PAYLOAD_TYPE = "application/vnd.circuit_council.envelope+json"
 ORG = "circuit_council"
 AGENT_NS = "agents"
 SYSTEM_NS = "system"
-COUNCIL_NS = "council"
 MODERATOR = "moderator"
 
 MessageType = Literal[
@@ -34,15 +32,11 @@ MESSAGE_TYPES: tuple[str, ...] = (
 
 
 def sender_name_for(sender: str) -> str:
-    """The SLIM name of a participant: ``circuit_council/agents/<id>`` or ``circuit_council/system/moderator``.
-    The SLIM transport drops any message whose SLIM source differs from this."""
+    """The canonical name of a participant: ``circuit_council/agents/<id>`` or ``circuit_council/system/moderator``.
+    Receivers verify that this name matches the signed sender."""
     if sender == MODERATOR:
         return f"{ORG}/{SYSTEM_NS}/{MODERATOR}"
     return f"{ORG}/{AGENT_NS}/{sender}"
-
-
-def channel_for(run_id: str) -> str:
-    return f"{ORG}/{COUNCIL_NS}/{run_id}"
 
 
 def _finite(value: Any) -> Any:
@@ -77,7 +71,7 @@ class Envelope(BaseModel):
     run_id: str = Field(description="correlation id: the council run")
     causation_id: str | None = Field(default=None, description="the message this one answers or follows")
     sender: str = Field(description="agent1.., intake or moderator")
-    sender_name: str = Field(description="SLIM name, e.g. circuit_council/agents/agent1")
+    sender_name: str = Field(description="Participant name, e.g. circuit_council/agents/agent1")
     phase: str = ""
     round: int = 0
     seq: int = Field(ge=1, description="per-sender sequence number")
@@ -85,6 +79,7 @@ class Envelope(BaseModel):
     type: MessageType
     payload: dict[str, Any] = Field(default_factory=dict)
     trace: dict[str, str] = Field(default_factory=dict, description="W3C trace context (traceparent, tracestate)")
+    # Keep historical transport values readable when loading earlier signed wire records.
     transport: Literal["slim", "local"] = "local"
     signature: Signature | None = None
 

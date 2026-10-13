@@ -1,8 +1,4 @@
-"""Transport abstraction: the same council runs over AGNTCY SLIM or an in-process bus.
-
-``LocalTransport`` (``mode="local"``) is the offline default used by tests and ``make check``. It is reported as
-"in-process bus" everywhere and never presented as AGNTCY messaging; only ``fabric.slim`` is.
-"""
+"""In-process broadcast transport and the append-only council message log."""
 
 from __future__ import annotations
 
@@ -16,7 +12,7 @@ from typing import Any, Literal, Protocol
 
 from circuit_council.fabric.envelope import Envelope
 
-TransportMode = Literal["slim", "local"]
+TransportMode = Literal["local"]
 
 
 class TransportError(RuntimeError):
@@ -78,7 +74,7 @@ class MessageLog:
 
 
 class LocalBus:
-    """In-process broadcast bus with one queue per participant. Like a SLIM group session, a publish reaches
+    """In-process broadcast bus with one queue per participant. A publish reaches
     every other participant and not the sender."""
 
     def __init__(self) -> None:

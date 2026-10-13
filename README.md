@@ -9,7 +9,7 @@ oscilloscope and Bode plots, the scores, the disagreements, the revisions and th
 The full debate and transcript stay with the run under `runs/`.
 
 Every number anywhere comes from a simulation. The agents only ever propose, evaluate and fix; deterministic
-rules decide. The agents talk to each other over AGNTCY (SLIM messaging, Directory records, Observe traces).
+rules decide. The agents exchange signed messages through an in-process bus; no messaging services are needed.
 
 ## Setup
 
@@ -33,7 +33,7 @@ neurocircuits                                # interactive: describe the circuit
 neurocircuits run "blink an LED at 2 Hz from a 9 V battery" --agents 3 --model opus
 neurocircuits serve                          # web app on http://localhost:8080
 neurocircuits report <run id>                # rebuild the report of an earlier run
-neurocircuits check                          # ngspice, backend, PDF support, AGNTCY services
+neurocircuits check                          # ngspice, backend, PDF support, local message signing
 make smoke                                   # offline demo on the canned test backend (no network)
 make check                                   # ruff + tests + smoke
 ```
@@ -69,45 +69,26 @@ agents exchanged), `artifacts/` (schematics, plots), `report.html` (the detailed
 Schematics are laid out automatically from the netlist (signal path left to right, shunts down, supplies as
 rails, feedback above), so every design is drawn the same way and the drawing never drifts from what was simulated.
 
-## AGNTCY
+## Agent communication
 
-The agents talk to each other through a message fabric. Every proposal, evaluation, decision, dissent,
-verification and fix travels as an envelope signed with its sender's Ed25519 key, and each run keeps the wire
-record in `runs/<id>/fabric.jsonl`. An agent evaluates the proposals it actually received: each evaluate step's
-context is built from that agent's inbox, and a message that never arrives is recorded as missing, never guessed.
+The engine delivers proposals, evaluations, decisions, dissent, verification and fixes through an in-process
+message bus, with one inbox per agent. Each envelope is signed with the sender's deterministic development
+Ed25519 key and recorded in `runs/<id>/fabric.jsonl`. Evaluation contexts contain the proposals an agent
+actually received; signatures and netlist hashes are checked, and missing messages are recorded.
 
-- **Default: in-process bus.** Offline, no services. `make check` uses it. It is always called "in-process bus"
-  and never AGNTCY.
-- **AGNTCY SLIM** (`CC_FABRIC=slim` or `run --fabric slim`): each run opens one SLIM group session. A moderator App
-  invites one App per agent, and every agent publishes under its own SLIM identity, with ack and retransmit on.
-- **AGNTCY Directory** (`CC_DIRECTORY_ENDPOINT=localhost:8888`): each agent is published as an OASF 1.1.0 record
-  with its role, model, tools and public key. Registration is idempotent, so a repeat run reuses the same CIDs.
-- **AGNTCY Observe** (`CC_OBSERVABILITY=otlp` or `file`): run, phase, step, tool and decision spans are
-  exported. The trace context rides in each envelope.
+No external transport, agent directory, tracing SDK or Docker services are required. The model backends,
+circuit tools and deterministic decision rules use the same workflow. Event logs, transcripts and message
+records still capture the debate, and existing runs can still be loaded and their reports rebuilt.
 
-To set it up:
-
-```bash
-make install-agntcy   # slim-bindings 2.2.0, agntcy-dir 1.5.0, ioa-observe-sdk, opentelemetry
-docker compose up -d  # SLIM 3.0.1 :46357, Directory v1.5.0 :8888, OTel collector :4318
-make agntcy-smoke     # neurocircuits check, then the canned run over SLIM with Directory records and traces
-```
-
-If another project's AGNTCY stack is already running on the same ports, it serves this one as well; never run
-both stacks at once.
-
-The models still never touch the network. The engine drives the transport on the agents' behalf, and the
-prompts, tools and model backends are the same on every fabric. Identities are development keys (deterministic,
-from a seed). The SLIM node is plaintext on localhost with no authentication; the development shared secret only
-signs identity tokens between the project's own Apps. See [docs/agntcy.md](docs/agntcy.md).
-
-Measured on one three-agent run of a 2 kHz tone detector over the live fabric: 24 signed messages, 72 of 72
-deliveries verified, 128 simulations, 13 model calls, every check passing, 5.6 minutes.
+AGNTCY SLIM, Directory and Observe support has been removed, along with the `agntcy` dependency extra,
+`--fabric` option, service settings and setup targets. Old AGNTCY environment entries are ignored; new runs
+always use the local bus. `CC_FABRIC_INBOX_TIMEOUT_S` still bounds local inbox waits (capped at 0.25 s).
 
 ## Presentation
 
 `docs/deck/` holds the ten-slide deck source, the example runs' statistics, and a 30-second animation of the
-architecture replaying a real run (`docs/deck/video/`, rebuildable from any run's event log).
+architecture replaying a real run (`docs/deck/video/`, rebuildable from any run's event log). These are historical
+hackathon snapshots and may describe the former AGNTCY integration; they are not current setup instructions.
 
 ## Layout
 

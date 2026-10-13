@@ -15,8 +15,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BackendName = Literal["test", "agent_sdk", "pydantic_ai"]
 Purpose = Literal["agent", "intake", "vision"]
 TEST_MODEL_PREFIX = "test"
-#: development default for CC_SLIM_SHARED_SECRET (SLIM rejects secrets shorter than 32 characters)
-DEV_SLIM_SECRET = "circuit-council-development-shared-secret-change-me"
 
 
 class Settings(BaseSettings):
@@ -60,33 +58,15 @@ class Settings(BaseSettings):
     runs_dir: Path = Path("./runs")
     port: int = Field(default=8080, ge=1, le=65535)
 
-    # ---- fabric (AGNTCY) ----
-    # local = the in-process bus (offline default); slim = an AGNTCY SLIM group session per run
-    fabric: Literal["local", "slim"] = "local"
-    slim_endpoint: str = "http://localhost:46357"
-    # development-only default (SLIM needs >= 32 characters); set your own CC_SLIM_SHARED_SECRET outside a laptop
-    slim_shared_secret: SecretStr = SecretStr(DEV_SLIM_SECRET)
-    # AGNTCY Directory gRPC address (host:port, e.g. localhost:8888); empty = agents are not registered
-    directory_endpoint: str = ""
-    # off = no spans; file = runs/<id>/traces.jsonl; otlp = AGNTCY Observe SDK to the OTLP/HTTP collector
-    observability: Literal["off", "file", "otlp"] = "off"
-    otlp_endpoint: str = "http://localhost:4318"
+    # ---- local messaging ----
     fabric_inbox_timeout_s: float = Field(default=5.0, gt=0, le=120, description="how long an agent waits for the proposals it expects")
 
     @field_validator(
-        "model", "model_fallback", "model_intake", "ngspice_path", "agent_sdk_cli_path", "slim_endpoint",
-        "directory_endpoint", "otlp_endpoint", mode="before",
+        "model", "model_fallback", "model_intake", "ngspice_path", "agent_sdk_cli_path", mode="before",
     )  # fmt: skip
     @classmethod
     def _strip(cls, v: object) -> object:
         return v.strip() if isinstance(v, str) else v
-
-    @field_validator("slim_shared_secret", mode="after")
-    @classmethod
-    def _secret_long_enough(cls, v: SecretStr) -> SecretStr:
-        if len(v.get_secret_value()) < 32:
-            raise ValueError("CC_SLIM_SHARED_SECRET must be at least 32 characters (a SLIM requirement)")
-        return v
 
     @field_validator("runs_dir", mode="after")
     @classmethod

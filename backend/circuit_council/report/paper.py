@@ -146,7 +146,7 @@ def fabric_summary(st: RunState) -> dict[str, Any] | None:
         return None
     stats = f.stats or {}
     return {
-        "transport": f"the AGNTCY SLIM group session {f.channel}" if f.is_slim else "the in-process bus (not AGNTCY)",
+        "transport": f.transport_label,
         "messages": int(stats.get("messages", 0) or 0),
         "verified": int(stats.get("signatures_verified", 0) or 0),
         "failures": int(stats.get("signature_failures", 0) or 0),
@@ -155,8 +155,6 @@ def fabric_summary(st: RunState) -> dict[str, Any] | None:
         # lost or late (an agent read its inbox without it) plus rejected and dropped on the wire
         "missing": int(stats.get("missing_or_late", stats.get("dropped", 0)) or 0),
         "identity": f.identity_mode,
-        "directory": [d.get("cid", "") for d in f.directory or [] if d.get("cid")],
-        "traces": f.observability,
     }
 
 

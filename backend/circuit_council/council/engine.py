@@ -41,7 +41,6 @@ from circuit_council.domain.steps import (
     ProposeContext,
 )
 from circuit_council.domain.tools import StepBudget
-from circuit_council.fabric import telemetry
 from circuit_council.fabric.envelope import MODERATOR, MessageType
 from circuit_council.fabric.session import CouncilFabric, FabricError
 from circuit_council.llm.backends import AgentBackend, get_backend
@@ -322,13 +321,9 @@ class RunEngine:
             self.control.untrack([task])
 
     async def _open_fabric(self) -> bool:
-        """Open the run's fabric (in-process bus or AGNTCY SLIM), register the agents in the AGNTCY Directory when
-        ``CC_DIRECTORY_ENDPOINT`` is set, start tracing, and announce it all with ``FabricOpened``. False when the
-        fabric cannot be opened (a fatal error; no model is called), when anything after the open fails (a fatal
-        error; the fabric is closed again), or when the person pressed Stop meanwhile."""
-        s = self.settings
+        """Open the local bus and announce it before any model call. Close it again if setup fails."""
         if self.fabric is None:
-            self.fabric = CouncilFabric(s.fabric, settings=s)
+            self.fabric = CouncilFabric(settings=self.settings)
         fabric = self.fabric
         try:
             info = await self._tracked(fabric.open(self.run_id, self.agent_ids, log_path=fabric.log_path or self.run_dir / "fabric.jsonl"))
@@ -344,23 +339,13 @@ class RunEngine:
             return False
         self._fabric_open = True
         try:
-            directory: list[dict[str, str]] | None = None
-            if s.directory_endpoint:
-                try:
-                    directory = await self._tracked(fabric.register_directory({a: self.agents[a].model_name for a in self.agent_ids}))
-                except asyncio.CancelledError:
-                    if not self.control.stop_requested:
-                        raise
-                except Exception as exc:  # noqa: BLE001 - the Directory is optional: the run goes on without it
-                    self._error("fabric", f"AGNTCY Directory at {s.directory_endpoint}: agents not registered ({type(exc).__name__}: {str(exc)[:300]})")
             if self._stopped():
                 await self._close_fabric(announced=False)
                 return False
-            obs = telemetry.init_observability(s.observability, otlp_endpoint=s.otlp_endpoint, trace_path=self.run_dir / "traces.jsonl", run_id=self.run_id)
-            self.sink.emit("FabricOpened", {**info, "directory": directory, "observability": obs})
+            self.sink.emit("FabricOpened", info)
             self._fabric_announced = True
             await self._send(MODERATOR, "control", {"event": "session_open", "roster": self.agent_ids, "channel": info.get("channel"), "public_keys": info.get("public_keys", {})}, "session", 0)
-        except Exception as exc:  # noqa: BLE001 - never leave a SLIM session open or a run without an ending
+        except Exception as exc:  # noqa: BLE001 - never leave a bus open or a run without an ending
             log.exception("fabric setup failed")
             self._error("fabric", f"setting up the fabric failed: {type(exc).__name__}: {exc}", fatal=True)
             await self._close_fabric(announced=self._fabric_announced)
@@ -376,7 +361,7 @@ class RunEngine:
         if announced:
             try:
                 await self._send(MODERATOR, "control", {"event": "session_close", "status": self.state().status}, "session", 0)
-                await asyncio.wait_for(fabric.drain_all(settle_s=0.5 if fabric.mode == "slim" else 0.0), 5.0)
+                await asyncio.wait_for(fabric.drain_all(), 5.0)
             except Exception as exc:  # noqa: BLE001
                 log.warning("fabric: drain on close failed: %s", exc)
             self.sink.emit("FabricClosed", {"stats": fabric.stats()})
@@ -385,8 +370,6 @@ class RunEngine:
         except Exception as exc:  # noqa: BLE001
             log.warning("fabric: close failed: %s", exc)
         self._fabric_open = False
-        await asyncio.to_thread(telemetry.flush)
-        telemetry.release_run(self.run_id)
 
     async def _send(self, sender: str, type_: MessageType, payload: dict[str, Any], phase: str = "", round_: int = 0, causation_id: str | None = None) -> str | None:
         """Publish one envelope as ``sender`` (the engine drives the transport on the agents' behalf). A failed
@@ -405,8 +388,7 @@ class RunEngine:
         """One design or fix round on the fabric: the moderator opens and closes it (on every exit path)."""
         self._round_msg = await self._send(MODERATOR, "control", {"event": "round_open", "phase": phase, "round": rnd}, phase, rnd)
         try:
-            with telemetry.span("council.phase", phase=phase, round=rnd, run_id=self.run_id):
-                yield
+            yield
         finally:
             await self._send(MODERATOR, "control", {"event": "round_close", "phase": phase, "round": rnd}, phase, rnd, causation_id=self._round_msg)
 
@@ -501,17 +483,15 @@ class RunEngine:
 
     async def run(self) -> RunState:
         token = _CURRENT_SINK.set(self.sink)
-        trace_token = telemetry.bind_run(self.run_id)  # every span of this run (and its tasks) carries its run id
         acquire, release = getattr(self.sink, "acquire", None), getattr(self.sink, "release", None)
         if callable(acquire):
             acquire()  # marks the run live for other processes (``RunManager.is_live``)
         try:
-            # the fabric opens before any model call: with CC_FABRIC=slim an unreachable node ends the run here
+            # establish message delivery before any model call
             if not await self._open_fabric():
                 return self.state()
             try:
-                with telemetry.observe_session(), telemetry.span("council.run", run_id=self.run_id, agents=len(self.agent_ids), fabric=self.fabric.mode if self.fabric else None):
-                    await self._run()
+                await self._run()
             except Exception as exc:  # noqa: BLE001 - the run ends with a fatal error event, never a traceback for the user
                 log.exception("run failed")
                 self._error("run", f"{type(exc).__name__}: {exc}", fatal=True)
@@ -526,7 +506,6 @@ class RunEngine:
                     self._error("report", f"{type(exc).__name__}: {exc}")
         finally:
             _CURRENT_SINK.reset(token)
-            telemetry.unbind_run(trace_token)
             if callable(release):
                 release()
         return self.state()
@@ -566,8 +545,7 @@ class RunEngine:
             return
         version = self.versions[decision.version_id]
         self.sink.emit("PhaseStarted", {"phase": "verify", "round": 0})
-        with telemetry.span("council.phase", phase="verify", round=0, run_id=self.run_id):
-            ver = await self._verify(version, "design", decision.round)
+        ver = await self._verify(version, "design", decision.round)
         fix_round = 0
         # any failing check (soft ones too) or a failed analysis starts a fix round; a fix is only adopted when it
         # verifies no worse, so ``version`` is always the best design so far
@@ -808,13 +786,9 @@ class RunEngine:
         return evaluations
 
     async def _decide(self, phase: str, rnd: int, evaluations: list[Evaluation], pids: list[str], status_quo_hash: str | None, same: dict[str, str], proposals: dict[str, Proposal]) -> RoundResult:
-        """The round's decision (:meth:`_decide_rules`), traced and published: the moderator's ``decision`` (design)
+        """The round's decision (:meth:`_decide_rules`), published: the moderator's ``decision`` (design)
         or ``fix_decision`` (fix) message, then each dissenting agent's ``dissent`` under its own identity."""
-        with telemetry.span("council.decision", phase=phase, round=rnd, proposals=len(pids)) as sp:
-            result = await self._decide_rules(phase, rnd, evaluations, pids, status_quo_hash, same, proposals)
-            if sp is not None:
-                sp.set_attribute("rule", result.rule or "none")
-                sp.set_attribute("chosen_id", result.chosen_id or "")
+        result = await self._decide_rules(phase, rnd, evaluations, pids, status_quo_hash, same, proposals)
         body = {
             "final": False, "chosen_id": result.chosen_id, "rule": result.rule, "vetoed": result.vetoed,
             "pareto_ids": result.pareto_ids, "nash_products": result.nash_products, "note": result.note,

@@ -217,10 +217,8 @@ def top_bar(st: RunState, s: RunService) -> None:
         ui.label(f"{st.llm.calls} model calls, {st.sims.runs} simulations ({st.sims.cached} cached)" + (f", {len(st.errors)} problems" if st.errors else "")).classes("text-xs text-gray-500")
         if st.fabric is not None:
             f = st.fabric
-            where = f"AGNTCY SLIM group session {f.channel}" if f.is_slim else "in-process bus"
+            where = f.transport_label
             extra = f", {f.messages} signed messages" if f.stats else ""
-            if f.directory:
-                extra += f", {len(f.directory)} AGNTCY Directory records"
             ui.label(f"Transport: {where}{extra}").classes("text-xs text-gray-500")
         if st.pending:
             pending_box(st, s)

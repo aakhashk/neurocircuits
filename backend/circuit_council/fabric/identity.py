@@ -3,7 +3,7 @@
 ``DevIdentityProvider`` derives deterministic development keys from a seed and the agent id
 (``sha256(f"{seed}:{agent_id}")`` as the private key seed), so anyone holding the seed can re-verify a run's
 ``fabric.jsonl`` later. These are development identities, labelled ``mode="development"`` wherever they are shown;
-production would swap in issued credentials (AGNTCY Identity badges) behind the same three methods.
+The keys provide reproducible message provenance for local runs.
 """
 
 from __future__ import annotations

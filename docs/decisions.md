@@ -123,3 +123,11 @@ Second review pass (22 confirmed findings), one line each:
   `agntcy_extensions` is not a dependency. Directory CIDs are matched on the full annotations, because the
   public key alone matched an older record with another model. Close timeouts are longer, because deleting an
   empty group session takes about 6 s.
+
+## Remove the external agent fabric (2026-10-13)
+
+- Supersedes the 2026-10-11 AGNTCY decision above: SLIM, Directory and Observe are removed.
+- Keep the in-process bus, signed envelopes, per-agent inboxes, netlist-hash checks and `fabric.jsonl`.
+- Remove service settings, CLI selection and probes, optional packages, Docker deployment and tracing hooks.
+- Keep historical message and event fields readable so existing runs and reports remain usable.
+- Circuit tools, model backends, bargaining, verification, fix rounds and report generation are unchanged.

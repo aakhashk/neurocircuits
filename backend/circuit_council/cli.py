@@ -147,7 +147,7 @@ def _wizard() -> int:
     backend = settings.llm_backend
     if backend == "test":
         console.print("[grey50]CC_LLM_BACKEND=test: the offline canned council will run (no model calls).[/grey50]")
-    args = argparse.Namespace(request=request, auto=not sys.stdin.isatty(), agents=agents, model=model, models=models, rounds=None, fix_rounds=None, backend=None, no_report=False, no_pdf=False, open=None, verbose=False, fabric=None)
+    args = argparse.Namespace(request=request, auto=not sys.stdin.isatty(), agents=agents, model=model, models=models, rounds=None, fix_rounds=None, backend=None, no_report=False, no_pdf=False, open=None, verbose=False)
     return _run_sync(args)
 
 
@@ -163,9 +163,6 @@ async def _run(args: argparse.Namespace) -> int:
     from circuit_council.runs import RunManager
 
     settings = get_settings()
-    fabric_mode = getattr(args, "fabric", None) or settings.fabric
-    if fabric_mode != settings.fabric:
-        settings = settings.model_copy(update={"fabric": fabric_mode})
     ids = agent_ids(args.agents or settings.agents)
     models: dict[str, str] = dict(getattr(args, "models", None) or {})
     if args.model:
@@ -267,7 +264,7 @@ async def _run(args: argparse.Namespace) -> int:
     console.print(f"[grey50]{st.llm.calls} model calls, {st.sims.runs} simulations{problems}[/grey50]")
     if st.fabric and st.fabric.stats:
         fs = st.fabric.stats
-        console.print(f"[grey50]fabric: {fs.get('messages', 0)} messages on the {'AGNTCY SLIM group session' if st.fabric.is_slim else 'in-process bus'}, {fs.get('signatures_verified', 0)} of {fs.get('expected_deliveries', 0)} deliveries verified, {fs.get('signature_failures', 0)} signature failures, {fs.get('missing_or_late', fs.get('dropped', 0))} missing or late (wire record: {log_.run_dir / 'fabric.jsonl'})[/grey50]")
+        console.print(f"[grey50]fabric: {fs.get('messages', 0)} messages on the {st.fabric.transport_label}, {fs.get('signatures_verified', 0)} of {fs.get('expected_deliveries', 0)} deliveries verified, {fs.get('signature_failures', 0)} signature failures, {fs.get('missing_or_late', fs.get('dropped', 0))} missing or late (wire record: {log_.run_dir / 'fabric.jsonl'})[/grey50]")
     # a run that ended at fabric open never reached the report (nothing to rebuild)
     ended_at_fabric = st.status == "failed" and f"fabric: {st.outcome}" in st.errors
     if not st.report_path and st.status in ("resolved", "unresolved", "failed") and not args.no_report and not ended_at_fabric:
@@ -283,19 +280,8 @@ async def _run(args: argparse.Namespace) -> int:
 
 
 def fabric_line(p: dict[str, Any], n_agents: int) -> str:
-    """The header line that says how the agents talk: honest about the in-process bus."""
-    if p.get("mode") == "slim":
-        invited = sum(1 for v in (p.get("invited") or {}).values() if v == "invited") or n_agents
-        directory = p.get("directory")
-        dir_text = f"Directory: {len(directory)} records" if directory else "Directory: not registered"
-        obs = p.get("observability") or "disabled"
-        return f"fabric: AGNTCY SLIM group session {p.get('channel')} · {invited} agents invited · {dir_text} · traces: {obs}"
-    extra = ""
-    if p.get("directory"):
-        extra += f" · Directory: {len(p['directory'])} records"
-    if p.get("observability") not in (None, "disabled"):
-        extra += f" · traces: {p['observability']}"
-    return f"fabric: in-process bus (CC_FABRIC=slim for AGNTCY SLIM){extra}"
+    """Describe the local message transport."""
+    return "fabric: in-process bus"
 
 
 async def _answer(gate: Any, ask: dict[str, Any], status: Any) -> None:
@@ -390,12 +376,6 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
-FABRIC_PACKAGES = (
-    ("cryptography", "cryptography"), ("slim_bindings", "slim-bindings"), ("agntcy.dir_sdk", "agntcy-dir"),
-    ("ioa_observe", "ioa-observe-sdk"), ("opentelemetry.sdk", "opentelemetry-sdk"),
-)  # fmt: skip
-
-
 def _has(module: str) -> bool:
     import importlib.util
 
@@ -405,51 +385,10 @@ def _has(module: str) -> bool:
         return False
 
 
-def _tcp_ok(endpoint: str, default_port: int, timeout: float = 1.0) -> bool:
-    import socket
-    from urllib.parse import urlparse
-
-    u = urlparse(endpoint if "://" in endpoint else f"http://{endpoint}")
-    try:
-        with socket.create_connection((u.hostname or "localhost", u.port or default_port), timeout=timeout):
-            return True
-    except (OSError, ValueError):  # ValueError: a malformed port such as "43l8"
-        return False
-
-
 def fabric_check_lines(s: Any) -> list[str]:
-    """The fabric rows of ``check``: settings, optional packages (found without importing them), and the SLIM,
-    Directory and OTLP probes. Never raises; works offline without the optional packages."""
-    lines = [f"fabric: {s.fabric} ({'AGNTCY SLIM' if s.fabric == 'slim' else 'in-process bus'})  directory: {s.directory_endpoint or 'off'}  observability: {s.observability}"]
-    have = {mod: _has(mod) for mod, _ in FABRIC_PACKAGES}
-    lines.append("agntcy packages: " + ", ".join(f"{name} {'installed' if have[mod] else 'not installed'}" for mod, name in FABRIC_PACKAGES))
-    if have["slim_bindings"]:
-        try:
-            from circuit_council.fabric.slim import probe_slim
-
-            ok, msg = asyncio.run(asyncio.wait_for(probe_slim(s), 20))
-        except Exception as exc:  # noqa: BLE001
-            ok, msg = False, f"{type(exc).__name__}: {exc}"
-        lines.append(f"SLIM {s.slim_endpoint}: {'ok' if ok else 'unreachable'} ({msg})")
-    else:
-        lines.append(f"SLIM {s.slim_endpoint}: not checked (slim-bindings not installed; make install-agntcy)")
-    dir_ep = s.directory_endpoint or "localhost:8888"
-    if have["agntcy.dir_sdk"]:
-        if _tcp_ok(dir_ep, 8888):
-            try:
-                from circuit_council.fabric.directory import probe_directory
-
-                ok, msg = probe_directory(s, endpoint=dir_ep)
-            except Exception as exc:  # noqa: BLE001
-                ok, msg = False, f"{type(exc).__name__}: {exc}"
-            lines.append(f"Directory {dir_ep}: {'ok' if ok else 'error'} ({msg})" + ("" if s.directory_endpoint else "; set CC_DIRECTORY_ENDPOINT to register agents"))
-        else:
-            lines.append(f"Directory {dir_ep}: unreachable")
-    else:
-        lines.append(f"Directory {dir_ep}: not checked (agntcy-dir not installed)")
-    otlp = "reachable" if _tcp_ok(s.otlp_endpoint, 4318) else "unreachable"
-    lines.append(f"OTLP collector {s.otlp_endpoint}: {otlp}" + ("" if have["ioa_observe"] else " (ioa-observe-sdk not installed)"))
-    return lines
+    """Local messaging checks; no network services are needed or probed."""
+    signing = "installed" if _has("cryptography") else "not installed"
+    return ["fabric: local (in-process bus)", f"message signing: cryptography {signing}"]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -472,7 +411,6 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-pdf", action="store_true", help="write the HTML and LaTeX report but no PDF")
     p.add_argument("--open", action="store_true", default=None, help="open the report when done")
     p.add_argument("--verbose", action="store_true", help="print every agent statement as it happens")
-    p.add_argument("--fabric", default=None, choices=["local", "slim"], help="how the agents talk: local = in-process bus, slim = AGNTCY SLIM (default: CC_FABRIC)")
     p.set_defaults(func=cmd_run)
     p = sub.add_parser("serve", help="start the web app")
     p.add_argument("--port", type=int, default=None)
@@ -485,7 +423,7 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_report)
     p = sub.add_parser("runs", help="list runs")
     p.set_defaults(func=cmd_runs)
-    p = sub.add_parser("check", help="check ngspice, backend, settings and the AGNTCY fabric")
+    p = sub.add_parser("check", help="check ngspice, backend, settings and local messaging")
     p.set_defaults(func=cmd_check)
     args = parser.parse_args(argv)
     if getattr(args, "models", None) and isinstance(args.models, str):

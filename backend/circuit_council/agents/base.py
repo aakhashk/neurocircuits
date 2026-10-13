@@ -24,7 +24,6 @@ from circuit_council.domain.steps import (
     StepContext,
 )
 from circuit_council.domain.tools import LLMCallRecord, StepBudget, ToolCallRecord, Usage
-from circuit_council.fabric import telemetry
 from circuit_council.llm.backends import AgentBackend
 from circuit_council.llm.costs import normalized_cost
 
@@ -103,9 +102,8 @@ class CouncilAgent:
         self._emit("LLMCall", payload)
 
     async def _step(self, step: str, ctx: StepContext, output_model: type[OutT], *, phase: str, round_: int = 0, purpose: str = "agent") -> OutT:
-        """One step inside a ``council.step`` span (a no-op unless CC_OBSERVABILITY is on)."""
-        with telemetry.span("council.step", agent=self.persona, step=step, phase=phase, round=round_, model=self.model_name or None):
-            return await self._run_step(step, ctx, output_model, phase=phase, round_=round_, purpose=purpose)
+        """Run one agent step with its circuit tool budget."""
+        return await self._run_step(step, ctx, output_model, phase=phase, round_=round_, purpose=purpose)
 
     async def _run_step(self, step: str, ctx: StepContext, output_model: type[OutT], *, phase: str, round_: int = 0, purpose: str = "agent") -> OutT:
         surface = self.surface_factory()
@@ -147,8 +145,6 @@ class CouncilAgent:
         self.last_calls = calls
         for c in calls:
             self._emit("ToolCall", c.model_dump(mode="json"))
-            with telemetry.span("council.tool", agent=self.persona, tool=c.tool, ok=c.ok, measurement_ids=",".join(c.measurement_ids) or None):
-                pass  # recorded after the call: the attributes, not the timing, are what the trace needs
 
     def _checked_evaluation(self, out: EvaluateOut, calls: list[ToolCallRecord], ctx: StepContext) -> EvaluateOut:
         """Keep only verdicts whose evidence ids are simulator measurements this agent could see: produced by this

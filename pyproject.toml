@@ -42,15 +42,6 @@ dev = [
   "playwright>=1.45",
 ]
 pdf = ["playwright>=1.45"]
-# AGNTCY (Cisco Internet of Agents): SLIM transport, Directory records, Observe tracing. slim-bindings and the
-# Directory SDK's generated protobufs come from buf.build: pip install -e ".[agntcy]" --extra-index-url https://buf.build/gen/python
-agntcy = [
-  "slim-bindings==2.2.0",
-  "agntcy-dir==1.5.0",
-  "ioa-observe-sdk>=1.0.51",
-  "opentelemetry-sdk>=1.45",
-  "opentelemetry-exporter-otlp>=1.45",
-]
 
 [tool.setuptools.packages.find]
 where = ["backend"]
@@ -67,7 +58,7 @@ addopts = "-q"
 filterwarnings = ["ignore::DeprecationWarning"]
 markers = [
   "spice: needs the ngspice executable (CLAUDE.md: still runs by default)",
-  "live: calls a real model / the real Claude Code CLI (skipped unless CC_LIVE=1) or the AGNTCY containers (skipped unless CC_AGNTCY_LIVE=1)",
+  "live: calls a real model / the real Claude Code CLI (skipped unless CC_LIVE=1)",
 ]
 
 [tool.ruff]

@@ -126,7 +126,7 @@ Request: &ldquo;{{ st.request }}&rdquo;. {{ agent_names|length }} independent de
 {% if final %}<pre>{{ final.netlist }}</pre>{% endif %}
 <h2>Appendix B. Run details</h2>
 <p class="small">Backend {{ st.backend }}, model {{ st.model }}; {{ st.llm.calls }} model calls, {{ st.sims.runs }} simulations. Every number in this report was measured on ngspice; the agents proposed, evaluated and fixed, and the deterministic council rules decided. The full debate and transcript are kept with the run (<code>runs/{{ st.run_id }}</code>).</p>
-{% if fabric %}<p class="small">The agents' messages travelled over {{ fabric.transport }}: {{ fabric.messages }} messages, each signed with its sender's Ed25519 key ({{ fabric.identity }} keys); {{ fabric.verified }} of {{ fabric.expected }} deliveries had their signatures verified, {{ fabric.failures }} failed verification and {{ fabric.missing }} were missing or late. {% if fabric.directory %}The agents are published in the AGNTCY Directory as OASF records {% for c in fabric.directory %}<code>{{ c }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. {% else %}The agents were not registered in the AGNTCY Directory. {% endif %}Tracing: {{ fabric.traces }}. The wire record is <code>runs/{{ st.run_id }}/fabric.jsonl</code>.</p>{% endif %}
+{% if fabric %}<p class="small">The agents' messages travelled over {{ fabric.transport }}: {{ fabric.messages }} messages, each signed with its sender's Ed25519 key ({{ fabric.identity }} keys); {{ fabric.verified }} of {{ fabric.expected }} deliveries had their signatures verified, {{ fabric.failures }} failed verification and {{ fabric.missing }} were missing or late. The wire record is <code>runs/{{ st.run_id }}/fabric.jsonl</code>.</p>{% endif %}
 </main>
 </body>
 </html>

@@ -9,11 +9,8 @@ import pytest
 
 os.environ.setdefault("CC_LLM_BACKEND", "test")
 os.environ.setdefault("CC_MODEL", "test:canned")
-# the suite is offline whatever the shell or .env says: in-process bus, no Directory, no tracing, .env ignored
+# the suite is offline whatever the shell or .env says: in-process bus, .env ignored
 os.environ["CC_ENV_FILE"] = "none"
-os.environ["CC_FABRIC"] = "local"
-os.environ["CC_OBSERVABILITY"] = "off"
-os.environ.pop("CC_DIRECTORY_ENDPOINT", None)
 
 from circuit_council.config import reload_settings  # noqa: E402
 from circuit_council.domain.brief import AnalysisSpec, Brief, Check, NodeSpec  # noqa: E402

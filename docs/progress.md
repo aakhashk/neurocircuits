@@ -349,3 +349,21 @@ robustness, buildability and power itself. The intake asks at most two questions
   the CLI and both reports, instead of "0 dropped".
 - A run that ends at fabric open no longer prints "the report could not be written".
 - `docker-compose.yml`: the collector writes to a bind mount `./data/otel` (the image runs as uid 10001).
+
+## Remove AGNTCY (2026-10-13)
+
+The external SLIM, Directory and Observe integration described above has been removed. All new runs use the
+in-process message bus; the earlier integration entries and deck assets remain historical records.
+
+Validation used Python 3.12, ngspice 46 and spicelib 1.6.4 in Ubuntu WSL:
+
+- Unchanged baseline: 124 passed, 5 skipped. After removal: 123 passed, 2 skipped (external-service tests removed
+  or replaced; the remaining skips are opt-in live model tests). Ruff and `git diff --check` pass.
+- The CLI smoke run on `test:flawed` resolved after one fix round: all 6 checks passed, 87 simulations,
+  26 signed messages, 78 of 78 deliveries verified, no signature failures or missing messages. Generated
+  schematics, plots, HTML and LaTeX reports, debate and transcript; PDF generation was not exercised.
+- Regression checks cover local delivery, dropped proposals, concurrent-run isolation, startup cleanup,
+  ignored legacy environment settings, offline diagnostics and rebuilding historical HTML/LaTeX reports.
+- On Windows with the existing ngspice 41 executable and spicelib 1.6.4, both versions had the same 18 failures
+  (SPICE output parsing and Windows file locking); no new failures. ngspice 42 with this reader also failed
+  the unchanged baseline's simulation test. No simulator or dependency-compatibility code was changed.

@@ -45,22 +45,18 @@ class HumanAsk(BaseModel):
 
 
 class FabricInfo(BaseModel):
-    """How the agents talked in this run: the in-process bus or an AGNTCY SLIM group session."""
+    """Message delivery metadata. Legacy fields remain readable for earlier run logs."""
 
     mode: str = "local"
     transport_label: str = "in-process bus"
     channel: str | None = None
     roster: list[str] = Field(default_factory=list)
-    participants: list[list[str]] = Field(default_factory=list, description="SLIM: [name, status] per member")
+    participants: list[list[str]] = Field(default_factory=list, description="Legacy transport members: [name, status]")
     identity_mode: str = "development"
-    directory: list[dict[str, str]] | None = Field(default=None, description="AGNTCY Directory records: agent, name, cid, status")
+    directory: list[dict[str, str]] | None = Field(default=None, description="Legacy discovery records: agent, name, cid, status")
     observability: str = "disabled"
     stats: dict[str, Any] = Field(default_factory=dict)
     closed: bool = False
-
-    @property
-    def is_slim(self) -> bool:
-        return self.mode == "slim"
 
     @property
     def messages(self) -> int:

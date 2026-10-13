@@ -81,7 +81,6 @@ class Settings(BaseSettings):
     # ---- app ----
     runs_dir: Path = Path("./runs")
     port: int = Field(default=8000, ge=1, le=65535)
-    agntcy: bool = Field(default=False, description="SPEC 22 optional integration flag")
 
     @field_validator(
         "model",

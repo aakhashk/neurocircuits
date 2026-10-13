@@ -1,3 +1,6 @@
+> Historical v1 specification. The active v2 workflow is documented in [README.md](README.md).
+> The optional AGNTCY integration described here was removed on 2026-10-13.
+
 # Circuit Council — Build Specification
 
 > **For the coding agent:** Read this whole file before writing code. Build in the milestone order in §25. After each milestone, run `make check` (lint + tests + a replay smoke run) and do not proceed until it passes. Every numeric claim shown to the user must come from a SPICE simulation or a user measurement — never from an LLM. Where this spec says "MUST", it is an acceptance criterion (§24).
