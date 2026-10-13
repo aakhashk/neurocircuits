@@ -24,7 +24,7 @@ python -m playwright install chromium        # only for PDF reports and screensh
 cp .env.example .env                         # choose CC_LLM_BACKEND and CC_MODEL
 ```
 
-The `Makefile` defaults `PY` to the developer's conda interpreter; pass `PY=python` when yours lives elsewhere.
+The `Makefile` defaults `PY` to `python` from your active environment; pass `PY=<interpreter>` to override it.
 
 ## Run
 

@@ -1,5 +1,5 @@
-# Developer machines use the conda env; CI and other setups pass PY=python.
-PY ?= /Users/aakhashkaushik/opt/anaconda3/envs/circuit-council/bin/python
+# Use Python from the active environment; override with make <target> PY=<interpreter>.
+PY ?= python
 PORT ?= 8080
 RUN ?=
 REQ ?= RC low-pass filter with 1 kHz cutoff for a 1 Vpp signal
