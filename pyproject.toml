@@ -28,6 +28,7 @@ dependencies = [
   "pillow>=10",
   "nicegui>=3.0",
   "cryptography>=42",
+  "textual>=8.2,<9",
 ]
 
 [project.scripts]

@@ -108,15 +108,19 @@ def _run_sync(args: argparse.Namespace) -> int:
 # --- the interactive flow --------------------------------------------------------------------------------------
 
 
-def wizard(*, report: bool = False, no_pdf: bool = False, open_report: bool | None = None) -> int:
+def wizard(*, report: bool = False, no_pdf: bool = False, open_report: bool | None = None, asic: bool = False) -> int:
     try:
-        return _wizard(report=report, no_pdf=no_pdf, open_report=open_report)
+        if sys.stdin.isatty() and sys.stdout.isatty():
+            from circuit_council.tui import launch
+
+            return launch(report=report, no_pdf=no_pdf, open_report=open_report, asic=asic)
+        return _wizard(report=report, no_pdf=no_pdf, open_report=open_report, asic=asic)
     except (KeyboardInterrupt, EOFError):
         console.print("\n[grey50]Cancelled.[/grey50]")
         return 130
 
 
-def _wizard(*, report: bool = False, no_pdf: bool = False, open_report: bool | None = None) -> int:
+def _wizard(*, report: bool = False, no_pdf: bool = False, open_report: bool | None = None, asic: bool = False) -> int:
     from circuit_council.agents.roster import MAX_AGENTS, MIN_AGENTS
 
     settings = get_settings()
@@ -147,8 +151,8 @@ def _wizard(*, report: bool = False, no_pdf: bool = False, open_report: bool | N
     backend = settings.llm_backend
     if backend == "test":
         console.print("[grey50]CC_LLM_BACKEND=test: the offline canned council will run (no model calls).[/grey50]")
-    args = argparse.Namespace(request=request, auto=not sys.stdin.isatty(), agents=agents, model=model, models=models, rounds=None, fix_rounds=None, backend=None, report=report, no_pdf=no_pdf, open=open_report, verbose=False)
-    return _run_sync(args)
+    args = argparse.Namespace(request=request, auto=not sys.stdin.isatty(), agents=agents, model=model, models=models, rounds=None, fix_rounds=None, backend=None, report=report, no_pdf=no_pdf, open=open_report, verbose=False, asic=asic)
+    return cmd_run(args)
 
 
 # --- one run ------------------------------------------------------------------------------------------------
@@ -312,6 +316,10 @@ async def _answer(gate: Any, ask: dict[str, Any], status: Any) -> None:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    if getattr(args, "asic", False):
+        from circuit_council.asic.cli import run_asic_sync
+
+        return run_asic_sync(args)
     return _run_sync(args)
 
 
@@ -338,6 +346,15 @@ def cmd_report(args: argparse.Namespace) -> int:
     manager = RunManager(get_settings().runs_dir)
     st = manager.state(args.run_id)
     run_dir = manager.runs_dir / args.run_id
+    if st.mode == "asic":
+        from circuit_council.asic.report import build_asic_report
+
+        payload = build_asic_report(st, run_dir, pdf=not args.no_pdf)
+        manager.get(args.run_id).emit("ReportBuilt", payload)
+        console.print(f"Report: {payload['path']}  (LaTeX: {payload['tex_path']})")
+        if args.open:
+            _open(payload["path"])
+        return 0
     debate = build_report(st, run_dir)
     transcript = write_transcript(st, run_dir)
     paper = build_paper(st, pdf=not args.no_pdf)
@@ -367,6 +384,18 @@ def cmd_check(args: argparse.Namespace) -> int:
     from circuit_council.sim.engine import ngspice_version
 
     s = get_settings()
+    if getattr(args, "asic", False):
+        import subprocess
+
+        prefix = ["wsl", "-d", s.asic_wsl_distro, "--", "/usr/bin/docker"] if sys.platform == "win32" and s.asic_wsl_distro else ["docker"]
+        console.print(f"ASIC tools: {s.asic_image}; PDK: {s.asic_pdk}; cache: {s.asic_pdk_root}")
+        try:
+            probe = subprocess.run([*prefix, "info", "--format", "{{.ServerVersion}}"], capture_output=True, text=True, timeout=20)
+            console.print(f"Docker: {probe.stdout.strip() if probe.returncode == 0 else probe.stderr.strip()}", markup=False)
+            return 0 if probe.returncode == 0 else 1
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            console.print(f"Docker unavailable: {exc}", markup=False)
+            return 1
     console.print(f"ngspice: {s.ngspice() or '[red]NOT FOUND[/red]'} ({ngspice_version()})")
     console.print(f"backend: {s.llm_backend}  model: {s.model}  agents: {s.agents}  runs dir: {s.runs_dir}")
     try:
@@ -404,9 +433,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", action="store_true", help="generate a report after the interactive run (default: no report)")
     parser.add_argument("--no-pdf", action="store_true", help="with --report, write HTML and LaTeX only")
     parser.add_argument("--open", action="store_true", default=None, help="with --report, open the report when done")
+    parser.add_argument("--asic", action="store_true", help="open the ASIC workflow in the terminal UI")
     sub = parser.add_subparsers(dest="command")
     p = sub.add_parser("run", help="design a circuit from a plain-English request")
     p.add_argument("request")
+    p.add_argument("--asic", action="store_true", default=argparse.SUPPRESS, help="design a digital ASIC with parallel agents and LibreLane")
+    p.add_argument("--clock-period", type=float, default=None, help="ASIC target clock period in ns")
     p.add_argument("--auto", action="store_true", help="accept the brief's suggested answers without asking")
     p.add_argument("--agents", type=int, default=None, help="how many agents (2 to 6)")
     p.add_argument("--model", default=None, help="model for every agent (sonnet, opus, haiku or a model id)")
@@ -431,12 +463,18 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("runs", help="list runs")
     p.set_defaults(func=cmd_runs)
     p = sub.add_parser("check", help="check ngspice, backend, settings and local messaging")
+    p.add_argument("--asic", action="store_true", default=argparse.SUPPRESS, help="check Docker and ASIC tool settings")
     p.set_defaults(func=cmd_check)
     args = parser.parse_args(argv)
     if args.command in (None, "run") and not args.report and (args.no_pdf or args.open):
         parser.error("--no-pdf and --open require --report when starting a run")
     if args.command is None:
-        return wizard(report=args.report, no_pdf=args.no_pdf, open_report=args.open)
+        kwargs = dict(report=args.report, no_pdf=args.no_pdf, open_report=args.open)
+        if args.asic:
+            kwargs["asic"] = True
+        return wizard(**kwargs)
+    if args.command == "run" and args.clock_period is not None and (not args.asic or not 0 < args.clock_period <= 100000):
+        parser.error("--clock-period requires --asic and a positive period up to 100000 ns")
     if getattr(args, "models", None) and isinstance(args.models, str):
         args.models = dict(kv.split("=", 1) for kv in args.models.split(",") if "=" in kv)
     return args.func(args)

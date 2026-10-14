@@ -8,7 +8,7 @@ verify it and fix it when a check fails. Add `--report` to write a clean report 
 the schematics, oscilloscope and Bode plots, the scores, the disagreements, the revisions and the final design
 and why it works. Every run keeps its simulation artifacts and full debate in the event log under `runs/`.
 
-Every number anywhere comes from a simulation. The agents only ever propose, evaluate and fix; deterministic
+Every engineering measurement comes from simulation or EDA tools. The agents only ever propose, evaluate and fix; deterministic
 rules decide. The agents exchange signed messages through an in-process bus; no messaging services are needed.
 
 ## Setup
@@ -29,7 +29,7 @@ The `Makefile` defaults `PY` to `python` from your active environment; pass `PY=
 ## Run
 
 ```bash
-neurocircuits                                # interactive: describe the circuit, pick agents and model, watch
+neurocircuits                                # terminal UI: choose Circuit or ASIC, describe the design, watch
 neurocircuits --report                       # interactive run with report generation
 neurocircuits run "blink an LED at 2 Hz from a 9 V battery" --agents 3 --model opus
 neurocircuits run "RC low-pass filter with 1 kHz cutoff" --report  # generate reports after this run
@@ -39,6 +39,51 @@ neurocircuits check                          # ngspice, backend, PDF support, lo
 make smoke                                   # offline demo on the canned test backend (no network)
 make check                                   # ruff + tests + smoke
 ```
+
+The terminal UI includes an ASCII banner, keyboard controls, a lightweight activity animation, live agent
+status and debate, and a Stop button. Use **F1** for Generate a circuit, **F2** for ASIC, **Ctrl+G** to start,
+**Ctrl+X** to stop and **Ctrl+Q** to quit. Set agent count, model and round budgets before starting; the optional
+settings also accept per-agent model overrides and an ASIC clock target. Existing CLI subcommands remain available.
+
+### ASIC design
+
+```bash
+neurocircuits --asic                          # terminal UI with ASIC selected
+neurocircuits check --asic                    # check Docker Engine connectivity
+neurocircuits run "4-bit counter with reset and enable" --asic --agents 3 --model sonnet
+neurocircuits run "8-bit counter" --asic --clock-period 10 --report --no-pdf
+neurocircuits run "4-bit counter" --asic --backend test --model test:flawed --auto --rounds 1
+```
+
+ASIC mode implements synthesizable synchronous digital designs using the public official
+[LibreLane 3.0.16 image](https://github.com/librelane/librelane/releases/tag/3.0.16),
+`ghcr.io/librelane/librelane:3.0.16`. Install Docker Desktop or Docker Engine first. The initial run downloads
+the tool image and the Sky130A PDK revision pinned by LibreLane; these downloads need network access and several
+GB of disk space. Subsequent runs reuse both caches. Analog/custom-cell ASIC design is outside this flow.
+
+The council establishes an immutable interface and self-checking SystemVerilog reference testbench. Agents
+propose RTL in parallel, test it with Icarus Verilog, synthesize it with Yosys, and review each other's measured
+evidence through the same signed local message bus. Evidence-backed vetoes and Nash bargaining choose a candidate.
+LibreLane's Classic flow then runs floorplanning, placement, routing, extraction and signoff with OpenROAD,
+Magic, KLayout and Netgen. Failed checks feed the next design/fix rounds; diagnostics and RTL are retained even
+when the budget runs out. A run resolves only with a final GDS and passing measured DRC, LVS, antenna and timing
+checks. Passing this flow is a design artifact, not a fabrication or silicon-function guarantee.
+
+ASIC artifacts are under `runs/<id>/artifacts/asic/`; optional reports and LaTeX are under
+`runs/<id>/asic-report/`. `neurocircuits report <id>` also supports saved ASIC runs. Reports remain off by default.
+The deterministic ASIC test backend supports 1-to-10-bit counters and still invokes real Docker EDA tools;
+`test:flawed` deliberately fails its first RTL checks to exercise automatic fixes. Other requests need a model backend.
+
+If Docker is missing or its engine is unavailable, ASIC mode displays a warning and generates only unverified
+SystemVerilog source candidates (`design.sv`) and their reference testbench (`tb.sv`). Simulation, synthesis,
+physical implementation and signoff are skipped; the run remains unresolved (CLI exit code 2), with no verified
+winner or GDS. Install/start Docker and launch a new run to execute the complete workflow.
+
+Resource defaults are two simultaneous tool containers, two CPUs and 6 GB RAM per container. Set `CC_ASIC_JOBS`,
+`CC_ASIC_CPUS`, `CC_ASIC_MEMORY_GB`, timeout values, image or PDK cache location in `.env` (see `.env.example`).
+On Windows, an existing Docker Engine inside WSL can replace Docker Desktop for ASIC mode by setting
+`CC_ASIC_WSL_DISTRO` to that distribution's name. The application calls Docker through WSL and translates project
+mount paths automatically; the ordinary Windows `docker` command still follows its own Docker context.
 
 Report generation is off by default. Use `--report` to enable it; add `--no-pdf` for HTML and LaTeX only, or
 `--open` to open the finished report. Both options require `--report` when starting a run. In the web app,
@@ -53,11 +98,11 @@ debate page) and `transcript.md` are also written in the run folder. Saved runs 
 ## Backends
 
 - `agent_sdk` (default): each agent step is one call to the local agent CLI through its SDK, with only the four
-  circuit tools and no file, shell or network access. It authenticates however that CLI is logged in. The app
+  circuit tools (or the two ASIC tools in ASIC mode) and no file, shell or network access. It authenticates however that CLI is logged in. The app
   never reads or stores your credentials.
 - `pydantic_ai`: API keys only (`ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`), model as
   `provider:model`.
-- `test`: a deterministic canned panel of agents (low-pass, high-pass, amplifier, LED blinker). No network. Used
+- `test`: a deterministic canned panel of agents (low-pass, high-pass, amplifier, LED blinker). Circuit demos need no network; ASIC counter demos use Docker and may download EDA dependencies. Used
   by `make smoke`, the tests and the UI demo.
 
 ## How a run works
@@ -85,7 +130,8 @@ message bus, with one inbox per agent. Each envelope is signed with the sender's
 Ed25519 key and recorded in `runs/<id>/fabric.jsonl`. Evaluation contexts contain the proposals an agent
 actually received; signatures and netlist hashes are checked, and missing messages are recorded.
 
-No external transport, agent directory, tracing SDK or Docker services are required. The model backends,
+No external transport, agent directory or tracing SDK is required. Ordinary circuit mode needs no Docker;
+ASIC mode uses Docker only for the EDA toolchain. The model backends,
 circuit tools and deterministic decision rules use the same workflow. Event logs, transcripts and message
 records still capture the debate, and existing runs can still be loaded and their reports rebuilt.
 

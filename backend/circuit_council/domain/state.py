@@ -103,6 +103,8 @@ class RunState(BaseModel):
     transcript_path: str | None = None
     finished_at: str | None = None
     fabric: FabricInfo | None = None
+    mode: str = "circuit"
+    asic: dict[str, Any] | None = None
 
     # -- convenience ---------------------------------------------------------------------------------------
 
@@ -157,6 +159,9 @@ def _apply(st: RunState, ev: Event) -> None:  # noqa: C901 - one branch per even
         st.phase = p.get("phase", st.phase)
         st.round = int(p.get("round", 0) or 0)
         st.status = PHASE_STATUS.get(st.phase, st.status)
+    elif k == "AsicUpdated":
+        st.mode = "asic"
+        st.asic = dict(p["asic"])
     elif k == "BriefDrafted":
         st.brief = Brief.model_validate(p["brief"])
     elif k == "HumanAsked":

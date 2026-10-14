@@ -45,3 +45,23 @@ def test_per_agent_models():
 def test_get_backend_resolution():
     assert get_backend("test").model_name == "test:canned"
     assert get_backend("test", model_name="test:flawed").flawed is True
+
+
+def test_asic_backend_uses_restricted_eda_tools(tmp_path):
+    from circuit_council.asic.backend import asic_backend
+    from circuit_council.asic.models import AsicProposal
+    from circuit_council.asic.runner import DockerAsicRunner
+    from circuit_council.asic.tools import AsicTools
+    from circuit_council.config import Settings
+
+    settings = Settings(model="sonnet", llm_backend="agent_sdk")
+    backend = asic_backend(settings)
+    tools = AsicTools(DockerAsicRunner(settings, tmp_path), None)
+    server = build_mcp_server(tools, name="asic")
+    opts = backend.build_options("agent1", AsicProposal, server, StepBudget(), "agent", tmp_path)
+    assert opts.allowed_tools == ["mcp__asic__*"]
+    assert list(opts.mcp_servers) == ["asic"] and opts.strict_mcp_config
+    assert opts.tools == [] and opts.setting_sources == []
+    assert "digital ASIC" in opts.system_prompt
+    assert [tool.name for tool in pai.surface_tools(tools)] == ["verify_rtl", "flow_info"]
+    assert get_backend("pydantic_ai", settings=settings).settings is settings

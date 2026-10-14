@@ -54,6 +54,18 @@ class Settings(BaseSettings):
     ngspice_path: str = ""
     sim_timeout_s: float = Field(default=30.0, gt=0)
 
+    # ---- ASIC tools (official LibreLane release image; no host EDA installation needed) ----
+    asic_image: str = "ghcr.io/librelane/librelane:3.0.16"
+    asic_wsl_distro: str = ""
+    asic_pdk: str = "sky130A"
+    asic_pdk_root: Path = Path("./data/pdk")
+    asic_clock_period_ns: float = Field(default=10.0, gt=0, le=100000)
+    asic_jobs: int = Field(default=2, ge=1, le=4)
+    asic_cpus: int = Field(default=2, ge=1, le=32)
+    asic_memory_gb: int = Field(default=6, ge=2, le=128)
+    asic_tool_timeout_s: float = Field(default=120.0, gt=0)
+    asic_flow_timeout_s: float = Field(default=1800.0, gt=0)
+
     # ---- app ----
     runs_dir: Path = Path("./runs")
     port: int = Field(default=8080, ge=1, le=65535)
@@ -68,7 +80,7 @@ class Settings(BaseSettings):
     def _strip(cls, v: object) -> object:
         return v.strip() if isinstance(v, str) else v
 
-    @field_validator("runs_dir", mode="after")
+    @field_validator("runs_dir", "asic_pdk_root", mode="after")
     @classmethod
     def _anchor(cls, v: Path) -> Path:
         v = v.expanduser()

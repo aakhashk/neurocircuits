@@ -38,6 +38,8 @@ EVENT_KINDS: tuple[str, ...] = (
     "RunStopped",
     "FabricOpened",
     "FabricClosed",
+    "AsicUpdated",
+    "AsicProgress",
 )
 
 

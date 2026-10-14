@@ -518,13 +518,14 @@ class AgentSDKBackend:
         if key_billed is None:
             key_billed = bool(os.environ.get("ANTHROPIC_API_KEY"))
         budget_usd = self.settings.agent_sdk_max_budget_usd if max_budget_usd is None else max_budget_usd
+        server_name = server.get("name", SERVER_NAME)
         return ClaudeAgentOptions(
             system_prompt=self.system_prompt(role),
             model=model,
             fallback_model=self.fallback_model(model),
-            mcp_servers={SERVER_NAME: server},
+            mcp_servers={server_name: server},
             strict_mcp_config=True,  # without it the user's claude.ai MCP servers attach (docs/library-notes.md)
-            allowed_tools=list(ALLOWED_TOOLS),
+            allowed_tools=list(ALLOWED_TOOLS) if server_name == SERVER_NAME else [f"mcp__{server_name}__*"],
             tools=[],
             disallowed_tools=list(DISALLOWED_TOOLS),
             setting_sources=[],
@@ -582,7 +583,7 @@ class AgentSDKBackend:
         key_billed: bool | None = None,
     ) -> _Attempt:
         att = _Attempt(output_model=output_model)
-        server = build_mcp_server(tools, on_call=traces.append)
+        server = build_mcp_server(tools, on_call=traces.append, name=getattr(tools, "mcp_server_name", SERVER_NAME))
         prompt = neutralise_mentions(prompt)
         with tempfile.TemporaryDirectory(prefix="cc-agent-") as cwd:
             options = self.build_options(role, output_model, server, budget, purpose, cwd, max_budget_usd, key_billed)

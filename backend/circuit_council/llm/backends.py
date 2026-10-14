@@ -85,6 +85,8 @@ def get_backend(name: str | None = None, *, purpose: Purpose = "agent", settings
             kwargs["model_name"] = model
     if name == "agent_sdk":
         kwargs.setdefault("step_timeout_s", settings.step_timeout_s)
+    if name in ("agent_sdk", "pydantic_ai"):
+        kwargs.setdefault("settings", settings)
     if name == "test":
         kwargs.pop("models", None)
     try:
