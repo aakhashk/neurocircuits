@@ -201,7 +201,9 @@ def _ngspice(deck_text: str, kind: str) -> tuple[dict[str, np.ndarray], str]:
         try:
             from spicelib import RawRead
 
-            raw = RawRead(str(raw_path), verbose=False)
+            # Older ngspice releases omit the header marker spicelib uses for
+            # auto-detection. We launched ngspice, so its dialect is known.
+            raw = RawRead(str(raw_path), traces_to_read="*", dialect="ngspice", verbose=False)
             names = list(raw.get_trace_names())
             arrays = {name: np.asarray(raw.get_trace(name).get_wave()) for name in names}
         except Exception as exc:  # noqa: BLE001
