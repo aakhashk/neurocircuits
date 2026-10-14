@@ -25,7 +25,7 @@ def run_request(runs_dir, request, backend=None, **kw):
 
 
 def test_lowpass_resolves_with_dissent_and_report(runs_dir):
-    eng, st, log = run_request(runs_dir, "RC low-pass filter with 1 kHz cutoff for a 1 Vpp signal", max_rounds=2, max_fix_rounds=1)
+    eng, st, log = run_request(runs_dir, "RC low-pass filter with 1 kHz cutoff for a 1 Vpp signal", max_rounds=2, max_fix_rounds=1, build_report=True)
     assert st.status == "resolved", st.outcome
     assert st.brief and st.brief.title.startswith("Low-pass") and st.brief_confirmed and not st.brief.questions
     assert len(st.rounds) >= 1 and st.decision is not None and st.decision.rule in ("nash", "dominant")
@@ -37,8 +37,17 @@ def test_lowpass_resolves_with_dissent_and_report(runs_dir):
     assert {"RunCreated", "BriefDrafted", "BriefConfirmed", "VersionCreated", "ProposalSubmitted", "ProposalChecked", "EvaluationSubmitted", "RoundResolved", "DesignDecided", "VerificationDone", "Resolved", "ReportBuilt", "ToolCall", "LLMCall", "SimRun"} <= kinds
 
 
+def test_engine_defaults_to_no_report(runs_dir):
+    eng, st, log = run_request(runs_dir, "RC low-pass filter with 1 kHz cutoff", agents=2, max_rounds=1, max_fix_rounds=0)
+    assert st.status == "resolved" and not eng.build_report
+    assert st.report_path is None and st.tex_path is None and st.transcript_path is None
+    assert st.final_version and st.verifications and st.verifications[-1].plots
+    assert not any(e.kind == "ReportBuilt" for e in log.read())
+    assert not (log.run_dir / "report.html").exists() and not (log.run_dir / "transcript.md").exists()
+
+
 def test_flawed_round_triggers_fix_loop(runs_dir):
-    eng, st, log = run_request(runs_dir, "RC low-pass filter with 1 kHz cutoff for a 1 Vpp signal", backend=TestBackend(model_name="test:flawed"), max_rounds=1, max_fix_rounds=2)
+    eng, st, log = run_request(runs_dir, "RC low-pass filter with 1 kHz cutoff for a 1 Vpp signal", backend=TestBackend(model_name="test:flawed"), max_rounds=1, max_fix_rounds=2, build_report=True)
     assert st.status == "resolved", st.outcome
     assert st.verifications[0].failing, "the flawed first design should fail verification"
     assert st.fix_decisions and st.final_version is not None and st.final_version.kind == "fix"
@@ -129,7 +138,7 @@ class FixProbe(TestBackend):
 
 
 def test_usage_limit_in_round_two_keeps_round_one_choice(runs_dir):
-    eng, st, log = run_request(runs_dir, LOWPASS, backend=RoundTwoLimit(), agents=3, max_rounds=3, max_fix_rounds=1, pdf=False)
+    eng, st, log = run_request(runs_dir, LOWPASS, backend=RoundTwoLimit(), agents=3, max_rounds=3, max_fix_rounds=1, pdf=False, build_report=True)
     assert st.decision is not None and st.decision.round == 1, st.outcome
     assert st.verifications and st.status in ("resolved", "unresolved") and "usage limit" in st.outcome
     assert any(p.round == 2 and p.agent == "agent1" for p in st.proposals), "the round-2 proposal that finished is recorded"
@@ -137,7 +146,7 @@ def test_usage_limit_in_round_two_keeps_round_one_choice(runs_dir):
 
 
 def test_later_veto_drops_an_earlier_choice(runs_dir):
-    eng, st, log = run_request(runs_dir, LOWPASS, backend=VetoRoundTwo(), agents=2, max_rounds=2, max_fix_rounds=0, pdf=False)
+    eng, st, log = run_request(runs_dir, LOWPASS, backend=VetoRoundTwo(), agents=2, max_rounds=2, max_fix_rounds=0, pdf=False, build_report=True)
     assert st.status == "unresolved" and st.decision is None and "vetoed in a later round" in st.outcome, st.outcome
     assert any(s.kind == "system" and "is not adopted" in s.text for s in st.statements)
     # finding: runs that end without a decision still get their report and transcript
@@ -188,5 +197,5 @@ def test_failed_intake_still_writes_report_and_transcript(runs_dir):
         async def run_step(self, role, user_prompt, output_model, tools, budget, purpose="agent", images=None):
             raise StepFailed("the model returned no brief")
 
-    _, st, _ = run_request(runs_dir, "an FM radio", backend=NoBrief(), agents=2, pdf=False)
+    _, st, _ = run_request(runs_dir, "an FM radio", backend=NoBrief(), agents=2, pdf=False, build_report=True)
     assert st.status == "failed" and st.transcript_path and Path(st.transcript_path).exists() and st.report_path

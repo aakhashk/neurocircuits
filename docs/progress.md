@@ -367,3 +367,15 @@ Validation used Python 3.12, ngspice 46 and spicelib 1.6.4 in Ubuntu WSL:
 - On Windows with the existing ngspice 41 executable and spicelib 1.6.4, both versions had the same 18 failures
   (SPICE output parsing and Windows file locking); no new failures. ngspice 42 with this reader also failed
   the unchanged baseline's simulation test. No simulator or dependency-compatibility code was changed.
+
+## Make reports opt-in (2026-10-13)
+
+- CLI and interactive runs now require `--report` to generate reports; `--no-pdf` and `--open` require it
+  when starting a run. API requests default to `report: false`, and the web app's report checkbox starts off.
+- The engine also defaults to no report. Event/message logs, final designs, schematics and simulation plots
+  remain available on every run. Debate HTML, transcript, paper HTML, PDF and LaTeX are generated on request.
+- `neurocircuits report <run id>` can generate reports later without repeating the circuit workflow and
+  records the generated paths in the run's event log for the API and web app.
+- Validation: 132 tests passed, 2 opt-in live model tests skipped in the existing Python 3.12/ngspice 46
+  Linux environment; Ruff and `git diff --check` passed. Tests cover CLI and engine defaults, interactive
+  flags, API opt-in, skipped report files/phases, explicit reports and deferred report generation.

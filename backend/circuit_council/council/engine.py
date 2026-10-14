@@ -140,7 +140,7 @@ class RunEngine:
         max_fix_rounds: int | None = None,
         budget: StepBudget | None = None,
         control: RunControl | None = None,
-        build_report: bool = True,
+        build_report: bool = False,
         pdf: bool = True,
         fabric: CouncilFabric | None = None,
     ) -> None:
@@ -497,7 +497,7 @@ class RunEngine:
                 self._error("run", f"{type(exc).__name__}: {exc}", fatal=True)
             finally:
                 await self._close_fabric()
-            # every ending (resolved, unresolved, failed) gets its report and transcript; a stopped run does not
+            # requested reports cover every ending (resolved, unresolved, failed); a stopped run does not
             if self.build_report and not self.control.stop_requested:
                 try:
                     await self._report()

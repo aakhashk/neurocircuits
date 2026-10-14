@@ -25,6 +25,7 @@ class StartRun(BaseModel):
     max_rounds: int | None = Field(default=None, ge=1, le=4)
     max_fix_rounds: int | None = Field(default=None, ge=0, le=4)
     auto: bool = Field(default=False, description="answer the brief's questions with their defaults")
+    report: bool = Field(default=False, description="generate reports after the run; disabled by default")
 
 
 class Answer(BaseModel):
@@ -52,7 +53,7 @@ def create_app(settings: Settings | None = None, with_ui: bool = True) -> FastAP
     @app.post("/api/runs")
     async def start(body: StartRun) -> dict[str, str]:
         try:
-            run_id = service.start(body.request, body.agents, body.max_rounds, body.max_fix_rounds, auto=body.auto, model=body.model)
+            run_id = service.start(body.request, body.agents, body.max_rounds, body.max_fix_rounds, auto=body.auto, model=body.model, report=body.report)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
         return {"run_id": run_id}

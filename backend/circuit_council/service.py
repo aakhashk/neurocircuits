@@ -57,7 +57,7 @@ class RunService:
 
     # -- commands --------------------------------------------------------------------------------------------
 
-    def start(self, request: str, agents: int | None = None, max_rounds: int | None = None, max_fix_rounds: int | None = None, backend_name: str | None = None, auto: bool = False, models: dict[str, str] | None = None, model: str | None = None) -> str:
+    def start(self, request: str, agents: int | None = None, max_rounds: int | None = None, max_fix_rounds: int | None = None, backend_name: str | None = None, auto: bool = False, models: dict[str, str] | None = None, model: str | None = None, *, report: bool = False) -> str:
         from circuit_council.agents.roster import INTAKE_ROLE, agent_ids
 
         ids = agent_ids(agents or self.settings.agents)
@@ -71,7 +71,7 @@ class RunService:
         log_ = self.manager.create_run(request, getattr(backend, "name", ""), shown, ids, rounds, fixes)
         gate: WaitingGate | AutoGate = AutoGate() if auto else WaitingGate(log_, timeout_s=ANSWER_TIMEOUT_S)
         control = RunControl()
-        engine = RunEngine(request, log_, log_.run_dir, settings=self.settings, backend=backend, agents=ids, models=models, gate=gate, max_rounds=rounds, max_fix_rounds=fixes, control=control)
+        engine = RunEngine(request, log_, log_.run_dir, settings=self.settings, backend=backend, agents=ids, models=models, gate=gate, max_rounds=rounds, max_fix_rounds=fixes, control=control, build_report=report)
         task = asyncio.get_running_loop().create_task(engine.run(), name=f"run-{log_.run_id}")
         self.active[log_.run_id] = ActiveRun(engine=engine, gate=gate, control=control, task=task)
         task.add_done_callback(lambda t: self._finished(log_.run_id, t))

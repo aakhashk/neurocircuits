@@ -120,7 +120,7 @@ class ContextProbe(TestBackend):
 
 @pytest.mark.spice
 def test_engine_run_writes_a_verified_wire_record(runs_dir):
-    eng, st, log = run_request(runs_dir, LOWPASS, backend=TestBackend(model_name="test:flawed"), agents=3, max_rounds=1, max_fix_rounds=2, pdf=False)
+    eng, st, log = run_request(runs_dir, LOWPASS, backend=TestBackend(model_name="test:flawed"), agents=3, max_rounds=1, max_fix_rounds=2, pdf=False, build_report=True)
     assert st.status == "resolved", st.outcome
     assert not st.errors, st.errors
     events = log.read()

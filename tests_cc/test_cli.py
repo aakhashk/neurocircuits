@@ -26,7 +26,54 @@ class SlowPropose(TestBackend):
 
 
 def _args(request: str) -> argparse.Namespace:
-    return argparse.Namespace(request=request, auto=True, agents=2, model=None, models={}, rounds=2, fix_rounds=1, backend="test", no_report=False, no_pdf=True, open=False, verbose=False)
+    return argparse.Namespace(request=request, auto=True, agents=2, model=None, models={}, rounds=2, fix_rounds=1, backend="test", report=True, no_pdf=True, open=False, verbose=False)
+
+
+@pytest.mark.parametrize("options, expected", [([], False), (["--report"], True)])
+def test_run_report_flag_is_opt_in(monkeypatch, options, expected):
+    seen = []
+    monkeypatch.setattr(cli, "cmd_run", lambda args: seen.append(args) or 0)
+    assert cli.main(["run", "RC low-pass filter", *options]) == 0
+    assert seen[0].report is expected
+
+
+def test_interactive_report_flag_is_opt_in(monkeypatch):
+    seen = []
+    monkeypatch.setattr(cli, "wizard", lambda **kwargs: seen.append(kwargs) or 0)
+    assert cli.main([]) == 0
+    assert not seen[0].get("report", False)
+    assert cli.main(["--report", "--no-pdf"]) == 0
+    assert seen[1] == {"report": True, "no_pdf": True, "open_report": None}
+
+
+@pytest.mark.parametrize("option", ["--no-pdf", "--open"])
+def test_report_only_run_options_require_report(option):
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["run", "RC low-pass filter", option])
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("report", [False, True])
+def test_cli_run_only_writes_reports_when_requested(report, capsys):
+    args = _args(f"RC low-pass filter with 1 kHz cutoff (report opt-in {report})")
+    args.report, args.rounds, args.fix_rounds = report, 1, 0
+    assert asyncio.run(cli._run(args)) == 0
+    manager = RunManager(get_settings().runs_dir)
+    run = next(r for r in manager.list_runs() if r.request == args.request)
+    st = manager.state(run.run_id)
+    run_dir = manager.runs_dir / run.run_id
+    assert bool(st.report_path) is report and bool(st.tex_path) is report
+    assert (run_dir / "report.html").exists() is report
+    assert (run_dir / "transcript.md").exists() is report
+    assert (run_dir / "events.jsonl").exists() and (run_dir / "fabric.jsonl").exists()
+    out = capsys.readouterr().out
+    if not report:
+        assert "Report:" not in out and "report could not be written" not in out
+        assert not any(e.kind == "ReportBuilt" or (e.kind == "PhaseStarted" and e.payload["phase"] == "report") for e in manager.get(run.run_id).read())
+        assert cli.cmd_report(argparse.Namespace(run_id=run.run_id, no_pdf=True, open=False)) == 0
+        rebuilt = manager.state(run.run_id)
+        assert rebuilt.report_path and rebuilt.tex_path and rebuilt.transcript_path
+        assert (run_dir / "report.html").exists() and (run_dir / "transcript.md").exists()
 
 
 def test_ctrl_c_stops_the_run_cleanly(monkeypatch, capsys):

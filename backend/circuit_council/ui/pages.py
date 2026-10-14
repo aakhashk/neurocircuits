@@ -118,6 +118,7 @@ def home_page() -> None:
                 model = ui.input("Model", value=settings.model, placeholder="sonnet, opus, haiku ...").props("outlined dense").classes("w-56")
                 rounds = ui.number("Design rounds", value=settings.max_rounds, min=1, max=4, step=1).props("outlined dense").classes("w-32")
                 fixes = ui.number("Fix rounds", value=settings.max_fix_rounds, min=0, max=4, step=1).props("outlined dense").classes("w-32")
+            report = ui.checkbox("Generate report (PDF and LaTeX)", value=False)
             with ui.row().classes("items-center gap-3"):
 
                 def start() -> None:
@@ -125,7 +126,7 @@ def home_page() -> None:
                     if len(text) < 5:
                         ui.notify("Describe the circuit first.", type="warning")
                         return
-                    run_id = s.start(text, int(agents.value or 3), int(rounds.value or 2), int(fixes.value or 0), model=(model.value or "").strip() or None)
+                    run_id = s.start(text, int(agents.value or 3), int(rounds.value or 2), int(fixes.value or 0), model=(model.value or "").strip() or None, report=bool(report.value))
                     ui.navigate.to(f"/run/{run_id}")
 
                 ui.button("Start the council", on_click=start).props("no-caps unelevated color=black")

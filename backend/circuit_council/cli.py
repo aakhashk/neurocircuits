@@ -1,5 +1,5 @@
 """Command line. ``python -m circuit_council.cli`` with no arguments starts the interactive flow: describe the
-circuit, pick how many agents and which model, watch short status updates, open the report. Subcommands cover
+circuit, pick how many agents and which model, watch short status updates. ``--report`` adds a report. Subcommands cover
 the same thing non-interactively (``run``), the web app (``serve``), reports (``report``), ``runs`` and ``check``."""
 
 from __future__ import annotations
@@ -108,15 +108,15 @@ def _run_sync(args: argparse.Namespace) -> int:
 # --- the interactive flow --------------------------------------------------------------------------------------
 
 
-def wizard() -> int:
+def wizard(*, report: bool = False, no_pdf: bool = False, open_report: bool | None = None) -> int:
     try:
-        return _wizard()
+        return _wizard(report=report, no_pdf=no_pdf, open_report=open_report)
     except (KeyboardInterrupt, EOFError):
         console.print("\n[grey50]Cancelled.[/grey50]")
         return 130
 
 
-def _wizard() -> int:
+def _wizard(*, report: bool = False, no_pdf: bool = False, open_report: bool | None = None) -> int:
     from circuit_council.agents.roster import MAX_AGENTS, MIN_AGENTS
 
     settings = get_settings()
@@ -147,7 +147,7 @@ def _wizard() -> int:
     backend = settings.llm_backend
     if backend == "test":
         console.print("[grey50]CC_LLM_BACKEND=test: the offline canned council will run (no model calls).[/grey50]")
-    args = argparse.Namespace(request=request, auto=not sys.stdin.isatty(), agents=agents, model=model, models=models, rounds=None, fix_rounds=None, backend=None, no_report=False, no_pdf=False, open=None, verbose=False)
+    args = argparse.Namespace(request=request, auto=not sys.stdin.isatty(), agents=agents, model=model, models=models, rounds=None, fix_rounds=None, backend=None, report=report, no_pdf=no_pdf, open=open_report, verbose=False)
     return _run_sync(args)
 
 
@@ -174,7 +174,7 @@ async def _run(args: argparse.Namespace) -> int:
     quiet = _log_to_file(log_.run_dir / RUN_LOG, console_too=args.verbose)
     control = RunControl()
     gate = AutoGate() if args.auto else WaitingGate(log_, control=control)
-    engine = RunEngine(args.request, log_, log_.run_dir, settings=settings, backend=backend, agents=ids, models=models, gate=gate, max_rounds=args.rounds, max_fix_rounds=args.fix_rounds, build_report=not args.no_report, pdf=not getattr(args, "no_pdf", False), control=control)
+    engine = RunEngine(args.request, log_, log_.run_dir, settings=settings, backend=backend, agents=ids, models=models, gate=gate, max_rounds=args.rounds, max_fix_rounds=args.fix_rounds, build_report=args.report, pdf=not getattr(args, "no_pdf", False), control=control)
     per_agent = ", ".join(f"{display_name(a)} on {models.get(a, shown_model)}" for a in ids) if len(set(models.values())) > 1 else f"{len(ids)} agents on {shown_model}"
     console.print(f"[grey50]run {log_.run_id} · backend {getattr(backend, 'name', '?')} · {per_agent}[/grey50]")
     queue = log_.subscribe()
@@ -267,7 +267,7 @@ async def _run(args: argparse.Namespace) -> int:
         console.print(f"[grey50]fabric: {fs.get('messages', 0)} messages on the {st.fabric.transport_label}, {fs.get('signatures_verified', 0)} of {fs.get('expected_deliveries', 0)} deliveries verified, {fs.get('signature_failures', 0)} signature failures, {fs.get('missing_or_late', fs.get('dropped', 0))} missing or late (wire record: {log_.run_dir / 'fabric.jsonl'})[/grey50]")
     # a run that ended at fabric open never reached the report (nothing to rebuild)
     ended_at_fabric = st.status == "failed" and f"fabric: {st.outcome}" in st.errors
-    if not st.report_path and st.status in ("resolved", "unresolved", "failed") and not args.no_report and not ended_at_fabric:
+    if not st.report_path and st.status in ("resolved", "unresolved", "failed") and args.report and not ended_at_fabric:
         console.print(f"[red]The report could not be written[/red] (details in {log_.run_dir / RUN_LOG}). Rebuild it with: python -m circuit_council.cli report {st.run_id}")
     if st.report_path:
         console.print(f"Report: [bold]{st.report_path}[/bold]")
@@ -338,9 +338,13 @@ def cmd_report(args: argparse.Namespace) -> int:
     manager = RunManager(get_settings().runs_dir)
     st = manager.state(args.run_id)
     run_dir = manager.runs_dir / args.run_id
-    build_report(st, run_dir)
-    write_transcript(st, run_dir)
+    debate = build_report(st, run_dir)
+    transcript = write_transcript(st, run_dir)
     paper = build_paper(st, pdf=not args.no_pdf)
+    manager.get(args.run_id).emit("ReportBuilt", {
+        "path": paper["pdf"] or paper["html"], "pdf_path": paper["pdf"], "paper_dir": paper["dir"],
+        "tex_path": paper["tex"], "debate_path": str(debate), "transcript_path": str(transcript),
+    })
     console.print(f"Report: {paper['pdf'] or paper['html']}  (LaTeX: {paper['tex']})")
     if args.open:
         _open(paper["pdf"] or paper["html"])
@@ -397,7 +401,10 @@ def main(argv: list[str] | None = None) -> int:
     if not argv:
         return wizard()
     parser = argparse.ArgumentParser(prog="python -m circuit_council.cli", description="Circuit Council")
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("--report", action="store_true", help="generate a report after the interactive run (default: no report)")
+    parser.add_argument("--no-pdf", action="store_true", help="with --report, write HTML and LaTeX only")
+    parser.add_argument("--open", action="store_true", default=None, help="with --report, open the report when done")
+    sub = parser.add_subparsers(dest="command")
     p = sub.add_parser("run", help="design a circuit from a plain-English request")
     p.add_argument("request")
     p.add_argument("--auto", action="store_true", help="accept the brief's suggested answers without asking")
@@ -407,9 +414,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rounds", type=int, default=None)
     p.add_argument("--fix-rounds", type=int, default=None)
     p.add_argument("--backend", default=None, choices=["test", "agent_sdk", "pydantic_ai"])
-    p.add_argument("--no-report", action="store_true")
-    p.add_argument("--no-pdf", action="store_true", help="write the HTML and LaTeX report but no PDF")
-    p.add_argument("--open", action="store_true", default=None, help="open the report when done")
+    p.add_argument("--report", action="store_true", default=argparse.SUPPRESS, help="generate PDF, LaTeX, debate and transcript reports (default: no report)")
+    p.add_argument("--no-pdf", action="store_true", default=argparse.SUPPRESS, help="with --report, write HTML and LaTeX only")
+    p.add_argument("--open", action="store_true", default=argparse.SUPPRESS, help="with --report, open the report when done")
     p.add_argument("--verbose", action="store_true", help="print every agent statement as it happens")
     p.set_defaults(func=cmd_run)
     p = sub.add_parser("serve", help="start the web app")
@@ -418,14 +425,18 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_serve)
     p = sub.add_parser("report", help="rebuild the report of a run")
     p.add_argument("run_id")
-    p.add_argument("--no-pdf", action="store_true")
-    p.add_argument("--open", action="store_true")
+    p.add_argument("--no-pdf", action="store_true", default=argparse.SUPPRESS)
+    p.add_argument("--open", action="store_true", default=argparse.SUPPRESS)
     p.set_defaults(func=cmd_report)
     p = sub.add_parser("runs", help="list runs")
     p.set_defaults(func=cmd_runs)
     p = sub.add_parser("check", help="check ngspice, backend, settings and local messaging")
     p.set_defaults(func=cmd_check)
     args = parser.parse_args(argv)
+    if args.command in (None, "run") and not args.report and (args.no_pdf or args.open):
+        parser.error("--no-pdf and --open require --report when starting a run")
+    if args.command is None:
+        return wizard(report=args.report, no_pdf=args.no_pdf, open_report=args.open)
     if getattr(args, "models", None) and isinstance(args.models, str):
         args.models = dict(kv.split("=", 1) for kv in args.models.split(",") if "=" in kv)
     return args.func(args)

@@ -4,9 +4,9 @@
 
 Describe a circuit in plain English and say how many agents you want and which model they run on. The agents
 each design one, simulate it on ngspice, argue with the numbers, settle on one by a fixed bargaining rule,
-verify it, fix it when a check fails, and write a clean report (PDF, plus LaTeX source) with the schematics,
-oscilloscope and Bode plots, the scores, the disagreements, the revisions and the final design and why it works.
-The full debate and transcript stay with the run under `runs/`.
+verify it and fix it when a check fails. Add `--report` to write a clean report (PDF, plus LaTeX source) with
+the schematics, oscilloscope and Bode plots, the scores, the disagreements, the revisions and the final design
+and why it works. Every run keeps its simulation artifacts and full debate in the event log under `runs/`.
 
 Every number anywhere comes from a simulation. The agents only ever propose, evaluate and fix; deterministic
 rules decide. The agents exchange signed messages through an in-process bus; no messaging services are needed.
@@ -29,18 +29,26 @@ The `Makefile` defaults `PY` to `python` from your active environment; pass `PY=
 ## Run
 
 ```bash
-neurocircuits                                # interactive: describe the circuit, pick agents and model, watch, open the PDF
+neurocircuits                                # interactive: describe the circuit, pick agents and model, watch
+neurocircuits --report                       # interactive run with report generation
 neurocircuits run "blink an LED at 2 Hz from a 9 V battery" --agents 3 --model opus
+neurocircuits run "RC low-pass filter with 1 kHz cutoff" --report  # generate reports after this run
 neurocircuits serve                          # web app on http://localhost:8080
-neurocircuits report <run id>                # rebuild the report of an earlier run
+neurocircuits report <run id>                # generate or rebuild a report from a saved run
 neurocircuits check                          # ngspice, backend, PDF support, local message signing
 make smoke                                   # offline demo on the canned test backend (no network)
 make check                                   # ruff + tests + smoke
 ```
 
-The report lands in `reports/<date>_<name>/report.pdf` (with `report.tex` and `figures/` for Overleaf). The run
-itself lives under `runs/<id>/`: `events.jsonl` (everything that happened), `fabric.jsonl` (every message the
-agents exchanged), `artifacts/` (schematics, plots), `report.html` (the detailed debate page) and `transcript.md`.
+Report generation is off by default. Use `--report` to enable it; add `--no-pdf` for HTML and LaTeX only, or
+`--open` to open the finished report. Both options require `--report` when starting a run. In the web app,
+select **Generate report**; API callers send `"report": true` to `POST /api/runs`.
+
+Every run lives under `runs/<id>/` with `events.jsonl` (everything that happened), `fabric.jsonl` (every message
+the agents exchanged) and `artifacts/` (schematics, plots). When requested, the report lands in
+`reports/<date>_<name>/report.pdf` (with `report.tex` and `figures/` for Overleaf); `report.html` (the detailed
+debate page) and `transcript.md` are also written in the run folder. Saved runs can generate these later with
+`neurocircuits report <run id>`, without rerunning the agents or simulations.
 
 ## Backends
 
@@ -64,7 +72,8 @@ agents exchanged), `artifacts/` (schematics, plots), `report.html` (the detailed
    back another design. Dissent is recorded.
 3. **Verification.** The chosen design runs through every analysis; scope and Bode plots are made.
 4. **Fix rounds.** If a check fails, every agent proposes a fix; the same rules choose one; it is verified again.
-5. **Report.** A paper-style PDF and LaTeX source in `reports/`, the debate page and transcript in `runs/<id>/`.
+5. **Report (optional, `--report`).** A paper-style PDF and LaTeX source in `reports/`, the debate page and
+   transcript in `runs/<id>/`.
 
 Schematics are laid out automatically from the netlist (signal path left to right, shunts down, supplies as
 rails, feedback above), so every design is drawn the same way and the drawing never drifts from what was simulated.
